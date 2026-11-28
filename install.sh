@@ -236,9 +236,13 @@ fi
 if ! getent passwd "$RUN_AS_USER" > /dev/null; then
     echo "[INFO] Creating user '$RUN_AS_USER' ..."
 
-    # only add the supplementary groups existing on the host
+    # only add the supplementary groups existing on the host,
+    # skipping the one that is already the primary group
     SUPPLEMENTARY_GROUPS=""
     for SUPPLEMENTARY_GROUP in "${RUN_AS_USER_SUPPLEMENTARY_GROUPS[@]}"; do
+        if [[ "$SUPPLEMENTARY_GROUP" == "$RUN_AS_GROUP" ]]; then
+            continue
+        fi
         if getent group "$SUPPLEMENTARY_GROUP" > /dev/null; then
             SUPPLEMENTARY_GROUPS="${SUPPLEMENTARY_GROUPS:+$SUPPLEMENTARY_GROUPS,}$SUPPLEMENTARY_GROUP"
         else
