@@ -70,6 +70,7 @@ RUN_AS_GROUP="$DEFAULT_RUN_AS_GROUP"
 RUN_AS_USER="$DEFAULT_RUN_AS_USER"
 UNINSTALL=1
 UNINSTALL_ONLY=0
+UNINSTALL_USER=0
 WRITE_ALSA_CONFIGURATION=1
 WRITE_CONFIGURATION=1
 
@@ -129,6 +130,10 @@ while [[ $# -gt 0 ]]; do
             UNINSTALL_ONLY=1
             shift
             ;;
+        --uninstall-user)
+            UNINSTALL_USER=1
+            shift
+            ;;
         -h|--help)
             echo "Usage: bash $0 [options]"
             echo ""
@@ -146,6 +151,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --run-as-group STRING                 Use the provided STRING as group for the service (default: '$DEFAULT_RUN_AS_GROUP')"
             echo "  --run-as-user STRING                  Use the provided STRING as user for the service, creating it if it does not exist (default: '$DEFAULT_RUN_AS_USER')"
             echo "  --uninstall                           Remove a previous installation and exit"
+            echo "  --uninstall-user                      When removing a previous installation, also remove the user created by this script"
             echo ""
             echo "Note: this script must be executed as root, for instance with sudo"
             exit 0
@@ -190,10 +196,10 @@ echo "[INFO] ALSA card number:          '$ALSA_CARD_NUMBER'"
 echo "[INFO] ALSA configuration file:   '$ASOUNDRC_FILE_PATH'"
 echo "[INFO] Configuration directory:   '$CONFIG_DIRECTORY_PATH'"
 echo "[INFO] Configuration file:        '$CONFIGURATION_FILE_PATH'"
-echo "[INFO] Sudoers file:              '$SUDOERS_FILE_PATH'"
 echo "[INFO] Configuration arguments:"
 echo "[INFO]      --display-orientation '$DISPLAY_ORIENTATION'"
 echo "[INFO]   --library-directory-path '$LIBRARY_DIRECTORY_PATH'"
+echo "[INFO] Sudoers file:              '$SUDOERS_FILE_PATH'"
 
 # Check the script is run as root
 if [[ $EUID -ne 0 ]]; then
@@ -215,6 +221,16 @@ if [[ $UNINSTALL -eq 1 ]]; then
     # remove the sudoers file
     rm -f "$SUDOERS_FILE_PATH"
     echo "[INFO] Removed $SUDOERS_FILE_PATH"
+
+    # if requested, remove the user(s) created by this script, that is,
+    # those having the run directory as their home directory:
+    # a pre-existing user (e.g., 'pi') is never removed
+    if [[ $UNINSTALL_USER -eq 1 ]]; then
+        while IFS= read -r CREATED_USER; do
+            userdel "$CREATED_USER"
+            echo "[INFO] Removed user '$CREATED_USER'"
+        done < <(getent passwd | awk -F: -v home="$RUN_DIRECTORY_PATH" '$6 == home { print $1 }')
+    fi
 
     # remove the venv directory
     rm -rf "$VENV_DIRECTORY_PATH"

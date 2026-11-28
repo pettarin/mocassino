@@ -85,6 +85,9 @@ To uninstall the service and remove all files created by it:
 
 ```bash
 sudo bash install.sh --uninstall
+
+# also remove the user created by the installation script, if any
+sudo bash install.sh --uninstall --uninstall-user
 ```
 
 ### Developers And Advanced Users

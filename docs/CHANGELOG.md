@@ -14,7 +14,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The installer script creates the user to run the service as,
-  if it does not exist, adding it to the `audio`, `gpio`, and `spi` groups
+  if it does not exist, adding it to the `audio`, `gpio`, and `spi` groups,
+  and removes it when uninstalling with `--uninstall-user`
 - The installer script installs `/etc/sudoers.d/999_mocassino`,
   unless `--no-install-sudoers` is specified, and removes it when uninstalling
 
