@@ -232,10 +232,6 @@ if [[ $UNINSTALL -eq 1 ]]; then
         done < <(getent passwd | awk -F: -v home="$RUN_DIRECTORY_PATH" '$6 == home { print $1 }')
     fi
 
-    # remove the venv directory
-    rm -rf "$VENV_DIRECTORY_PATH"
-    echo "[INFO] Removed $VENV_DIRECTORY_PATH"
-
     # remove the installation directory
     rm -rf "$INSTALLATION_DIRECTORY_PATH"
     echo "[INFO] Removed $INSTALLATION_DIRECTORY_PATH"
