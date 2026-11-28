@@ -67,8 +67,6 @@ DEFAULT_DISPLAY_BRIGHTNESS: float = 1.0
 # None for the font bundled with mocassino (Roboto Regular)
 DEFAULT_DISPLAY_FONT_FILE_PATH: Path | None = None
 DEFAULT_DISPLAY_ORIENTATION: int = 0
-# Where the screenshots are saved; expanded when the configuration is made
-DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH: Path = Path("~/.screenshots")
 DEFAULT_DISPLAY_TARGET: str = DisplayTarget.PIRATEAUDIO.value
 DEFAULT_DISPLAY_TIMEOUT: int = 60
 DEFAULT_DISPLAY_UI_ELEMENTS_RIGHT_TIMER_VALUE: str = RightTimerValue.END_TIME.value
@@ -92,6 +90,8 @@ DEFAULT_RUN_SAVE_STATE_ON_STARTUP: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE: bool = True
+# Where the screenshots are saved; expanded when the configuration is made
+DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH: Path = Path("~/.screenshots")
 DEFAULT_STARTUP_PLAYLIST: str = StartupPlaylist.USE_SAVED.value
 DEFAULT_STARTUP_STATE: str = StartupState.USE_SAVED.value
 DEFAULT_STARTUP_VOLUME: str = StartupVolume.USE_SAVED.value

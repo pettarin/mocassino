@@ -41,7 +41,6 @@ from mocassino.defaults import (
     DEFAULT_DISPLAY_BRIGHTNESS,
     DEFAULT_DISPLAY_FONT_FILE_PATH,
     DEFAULT_DISPLAY_ORIENTATION,
-    DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH,
     DEFAULT_DISPLAY_TARGET,
     DEFAULT_DISPLAY_TIMEOUT,
     DEFAULT_DISPLAY_UI_ELEMENTS_RIGHT_TIMER_VALUE,
@@ -63,6 +62,7 @@ from mocassino.defaults import (
     DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE,
+    DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH,
     DEFAULT_STARTUP_PLAYLIST,
     DEFAULT_STARTUP_STATE,
     DEFAULT_STARTUP_VOLUME,
@@ -134,9 +134,6 @@ class DisplayConfiguration:
     colors: ColorsConfiguration = field(default_factory=ColorsConfiguration)
     font_file_path: Path | None = DEFAULT_DISPLAY_FONT_FILE_PATH
     orientation: int = DEFAULT_DISPLAY_ORIENTATION
-    screenshots_directory_path: Path = field(
-        default_factory=DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH.expanduser
-    )
     target: str = DEFAULT_DISPLAY_TARGET
     timeout: int = DEFAULT_DISPLAY_TIMEOUT
     ui_elements: UiElementsConfiguration = field(default_factory=UiElementsConfiguration)
@@ -203,6 +200,19 @@ class RunConfiguration:
 
 
 @dataclass(frozen=True)
+class ScreenshotConfiguration:
+    """The settings of the screenshots of the display.
+
+    The default output directory is expanded (e.g., "~" to "/home/pi") when these
+    settings are made.
+    """
+
+    output_directory_path: Path = field(
+        default_factory=DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH.expanduser
+    )
+
+
+@dataclass(frozen=True)
 class StartupConfiguration:
     """The settings of what the service does when it starts."""
 
@@ -233,6 +243,7 @@ class Configuration:
     library: LibraryConfiguration = field(default_factory=LibraryConfiguration)
     playback: PlaybackConfiguration = field(default_factory=PlaybackConfiguration)
     run: RunConfiguration = field(default_factory=RunConfiguration)
+    screenshot: ScreenshotConfiguration = field(default_factory=ScreenshotConfiguration)
     startup: StartupConfiguration = field(default_factory=StartupConfiguration)
     system: SystemConfiguration = field(default_factory=SystemConfiguration)
 
@@ -243,10 +254,8 @@ class Configuration:
         values["display"]["font_file_path"] = (
             None if font_file_path is None else str(font_file_path)
         )
-        values["display"]["screenshots_directory_path"] = str(
-            self.display.screenshots_directory_path
-        )
         values["library"]["directory_path"] = str(self.library.directory_path)
+        values["screenshot"]["output_directory_path"] = str(self.screenshot.output_directory_path)
         values["system"]["reboot_command"] = list(self.system.reboot_command)
         values["system"]["restart_service_command"] = list(self.system.restart_service_command)
         values["system"]["shutdown_command"] = list(self.system.shutdown_command)
@@ -271,7 +280,6 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             "colors": _to_colors,
             "font_file_path": _to_path,
             "orientation": _to_int,
-            "screenshots_directory_path": _to_path,
             "target": _to_str,
             "timeout": _to_int,
             "ui_elements": _to_ui_elements,
@@ -288,6 +296,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             "refresh_delay": _to_float,
             "save_state": _to_save_state,
         },
+        "screenshot": {"output_directory_path": _to_path},
         "startup": {
             "playlist": _to_str,
             "state": _to_str,
@@ -330,6 +339,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
         library=LibraryConfiguration(**merged["library"]),
         playback=PlaybackConfiguration(**merged["playback"]),
         run=RunConfiguration(**merged["run"]),
+        screenshot=ScreenshotConfiguration(**merged["screenshot"]),
         startup=StartupConfiguration(**merged["startup"]),
         system=SystemConfiguration(**merged["system"]),
     )

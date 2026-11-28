@@ -827,7 +827,7 @@ class TestScreenshot:
             display,
             button_source,
             clock=lambda: now[0],
-            screenshots_directory_path=directory,
+            screenshot_output_directory_path=directory,
             now=lambda: datetime(2026, 11, 28, 9, 5, 7),
         )
 
@@ -891,7 +891,7 @@ class TestScreenshot:
 
     def test_screenshot_without_a_directory_is_not_saved(self, app, tmp_path, mocker, caplog):
         save = mocker.spy(Image.Image, "save")
-        app._screenshots_directory_path = None
+        app._screenshot_output_directory_path = None
         app.screenshot()
         with caplog.at_level(logging.WARNING, logger="mocassino.app"):
             app.step()
@@ -2003,7 +2003,7 @@ class TestBuildApp:
 
     def test_screenshots_directory(self, tmp_path):
         app = build_app(self.configuration("none", "none"))
-        assert app._screenshots_directory_path == tmp_path / ".screenshots"
+        assert app._screenshot_output_directory_path == tmp_path / ".screenshots"
 
     def test_simulator(self):
         app = build_app(self.configuration("simulator", "simulator"))

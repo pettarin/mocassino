@@ -116,7 +116,7 @@ $ sudo killall -USR1 mocassino
 
 The screenshot is saved within the refresh delay (`run.refresh_delay`)
 as a PNG file of 240 x 240 pixels, named after the current date and time,
-in the directory set by `display.screenshots_directory_path`
+in the directory set by `screenshot.output_directory_path`
 (e.g., `~/.screenshots/20261128090507.mocassino.png`).
 The path of the file is written to the log.
 
@@ -295,7 +295,6 @@ display:
     track: dimgray
   font_file_path: null
   orientation: 0
-  screenshots_directory_path: /home/pi/.screenshots
   target: pirateaudio
   timeout: 60
   ui_elements:
@@ -322,6 +321,8 @@ run:
     on_state_change: true
     on_track_change: true
     on_volume_change: true
+screenshot:
+  output_directory_path: /home/pi/.screenshots
 startup:
   playlist: use_saved
   state: use_saved
@@ -392,7 +393,6 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `display.colors.track` | `dimgray` | The color of the background of the bars, of the title of the menus, and of the scrollbar |
 | `display.font_file_path` | none | The TrueType font; if not set, the bundled Roboto Regular |
 | `display.orientation` | `0` | By how many degrees, clockwise, what is shown on the display is rotated: `0`, `90`, `180`, or `270`; it can be changed from the `Settings` menu |
-| `display.screenshots_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |
 | `display.target` | `pirateaudio` | Where the screen is drawn: `pirateaudio` (or its synonym `st7789`), `none`, or `simulator` |
 | `display.timeout` | `60` | After how many seconds without a button press the display is turned off: `0` (never), `5`, `10`, `15`, `20`, `30`, `60`, `120`, or `300`; the time counts from the start of the service, or from the last button press; any button turns the display on again, without doing anything else; it can be changed from the `Settings` menu |
 | `display.ui_elements.right_timer_value` | `end_time` | What the timer on the right shows in playback mode: `end_time` for the time at which the track ends (its length), or `remaining_time` for the time left until then (e.g., `-3:25`); it can be changed from the `Settings` menu |
@@ -414,6 +414,7 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `run.save_state.on_state_change` | `true` | Whether the state is saved to the state file when the playback is paused, resumed, or stopped; it can be changed from the `Settings` menu |
 | `run.save_state.on_track_change` | `true` | Whether the state is saved to the state file when the track changes; it can be changed from the `Settings` menu |
 | `run.save_state.on_volume_change` | `true` | Whether the state is saved to the state file when the volume changes; it can be changed from the `Settings` menu |
+| `screenshot.output_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |
 | `startup.playlist` | `use_saved` | What the service does about the playlist when it starts: `open_library`, `use_moc_state`, or `use_saved` (see below); it can be changed from the `Settings` menu |
 | `startup.state` | `use_saved` | What playback state the service sets when it starts: `pause`, `play`, `stop`, or `use_saved` (see below); it can be changed from the `Settings` menu |
 | `startup.volume` | `use_saved` | What volume the service sets when it starts: `use_default` (the one in `playback.volume_default`) or `use_saved` (the one saved in the state file); it can be changed from the `Settings` menu |

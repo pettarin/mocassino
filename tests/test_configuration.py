@@ -20,6 +20,7 @@ from mocassino.configuration import (
     PlaybackConfiguration,
     RunConfiguration,
     SaveStateConfiguration,
+    ScreenshotConfiguration,
     StartupConfiguration,
     SystemConfiguration,
     UiElementsConfiguration,
@@ -57,7 +58,6 @@ class TestConfiguration:
         assert configuration.display == DisplayConfiguration(
             font_file_path=None,
             orientation=0,
-            screenshots_directory_path=home / ".screenshots",
             target="pirateaudio",
         )
         assert configuration.display.ui_elements == UiElementsConfiguration(
@@ -84,6 +84,9 @@ class TestConfiguration:
                 on_track_change=True,
                 on_volume_change=True,
             ),
+        )
+        assert configuration.screenshot == ScreenshotConfiguration(
+            output_directory_path=home / ".screenshots"
         )
         assert configuration.startup == StartupConfiguration(
             playlist="use_saved", state="use_saved", volume="use_saved"
@@ -114,7 +117,6 @@ class TestConfiguration:
                 },
                 "font_file_path": None,
                 "orientation": 0,
-                "screenshots_directory_path": str(home / ".screenshots"),
                 "target": "pirateaudio",
                 "timeout": 60,
                 "ui_elements": {
@@ -141,6 +143,7 @@ class TestConfiguration:
                     "on_volume_change": True,
                 },
             },
+            "screenshot": {"output_directory_path": str(home / ".screenshots")},
             "startup": {
                 "playlist": "use_saved",
                 "state": "use_saved",
@@ -208,7 +211,6 @@ class TestLoadConfiguration:
             "display:\n"
             "  brightness: 0.5\n"
             "  font_file_path: ~/font.ttf\n"
-            "  screenshots_directory_path: ~/shots\n"
             "  target: simulator\n"
             "  ui_elements:\n"
             "    show_side_icons: false\n"
@@ -224,6 +226,8 @@ class TestLoadConfiguration:
             "  refresh_delay: 0.25\n"
             "  save_state:\n"
             "    on_refresh: true\n"
+            "screenshot:\n"
+            "  output_directory_path: ~/shots\n"
             "startup:\n"
             "  volume: use_default\n"
             "system:\n"
@@ -235,7 +239,6 @@ class TestLoadConfiguration:
             display=DisplayConfiguration(
                 brightness=0.5,
                 font_file_path=tmp_path / "font.ttf",
-                screenshots_directory_path=tmp_path / "shots",
                 target="simulator",
                 ui_elements=UiElementsConfiguration(show_side_icons=False),
             ),
@@ -247,6 +250,7 @@ class TestLoadConfiguration:
                 refresh_delay=0.25,
                 save_state=SaveStateConfiguration(on_refresh=True),
             ),
+            screenshot=ScreenshotConfiguration(output_directory_path=tmp_path / "shots"),
             startup=StartupConfiguration(volume="use_default"),
             system=SystemConfiguration(
                 mocp_file_path="/usr/bin/mocp",
@@ -281,7 +285,6 @@ class TestLoadConfiguration:
             ("display", "orientation", -90),
             ("display", "orientation", "90"),
             ("display", "orientation", True),
-            ("display", "screenshots_directory_path", 5),
             ("display", "target", "hdmi"),
             ("display", "timeout", 7),
             ("display", "timeout", -5),
@@ -308,6 +311,7 @@ class TestLoadConfiguration:
             ("run", "refresh_delay", 0.1),
             ("run", "refresh_delay", 3),
             ("run", "refresh_delay", "0.5"),
+            ("screenshot", "output_directory_path", 5),
             ("startup", "playlist", "shuffle"),
             ("startup", "playlist", "saved"),
             ("startup", "playlist", "Use saved"),

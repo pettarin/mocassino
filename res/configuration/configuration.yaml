@@ -29,7 +29,6 @@ display:
     track: dimgray
   font_file_path: null
   orientation: 180
-  screenshots_directory_path: /opt/mocassino/run/.screenshots
   target: pirateaudio
   timeout: 60
   ui_elements:
@@ -56,6 +55,8 @@ run:
     on_state_change: true
     on_track_change: true
     on_volume_change: true
+screenshot:
+  output_directory_path: /opt/mocassino/run/.screenshots
 startup:
   playlist: use_saved
   state: use_saved

@@ -97,7 +97,7 @@ class App:
         simulator: TkSimulator | None = None,
         state_file: StateFile | None = None,
         clock: Callable[[], float] = time.monotonic,
-        screenshots_directory_path: Path | None = None,
+        screenshot_output_directory_path: Path | None = None,
         now: Callable[[], datetime] = datetime.now,
     ) -> None:
         """Initialize the application.
@@ -105,7 +105,8 @@ class App:
         :param simulator: the simulator used as display or button source, if any
         :param state_file: the file where the state is saved, if any
         :param clock: the clock timing the display timeout, in seconds
-        :param screenshots_directory_path: the directory where the screenshots are saved, if any
+        :param screenshot_output_directory_path: the directory where the screenshots are saved,
+                                                 if any
         :param now: the clock telling the date and time the screenshots are named after
         """
         # The brightness, in percent, the display has
@@ -128,7 +129,7 @@ class App:
         self._renderer = renderer
         # Set when a screenshot is asked for; it is taken by the main loop, at its next step
         self._screenshot = threading.Event()
-        self._screenshots_directory_path = screenshots_directory_path
+        self._screenshot_output_directory_path = screenshot_output_directory_path
         self._simulator = simulator
         self._state = state
         self._state_file = state_file
@@ -263,7 +264,7 @@ class App:
         The directory of the screenshots is created, if needed.
         An error is logged, not raised, so that the main loop goes on.
         """
-        directory_path = self._screenshots_directory_path
+        directory_path = self._screenshot_output_directory_path
         if directory_path is None:
             LOGGER.warning("Cannot save the screenshot: there is no directory to save it to")
             return
@@ -648,5 +649,5 @@ def build_app(
         button_source=_build_button_source(configuration, simulator),
         simulator=simulator,
         state_file=state_file,
-        screenshots_directory_path=configuration.display.screenshots_directory_path,
+        screenshot_output_directory_path=configuration.screenshot.output_directory_path,
     )
