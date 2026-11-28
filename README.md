@@ -55,9 +55,10 @@ with four tactile buttons and a DAC:
 
 ## Requirements
 
-- Raspberry Pi device (3/4/5 or Zero/Zero 2)
+- One of the supporetd Raspberry Pi devices: 3, 4, 5, Zero, Zero 2
 - One of the supported Pimoroni Pirate Audio hats listed above
-- Supported OS: Raspberry Pi OS 64-bit Full or Lite (trixie), DietPi 64-bit (trixie)
+- An SD card or SSD with a (64-bit) OS based on Debian 13 (trixie) installed
+  (e.g., Raspberry Pi OS Full or Lite, DietPi, etc.)
 - Some local audio files (FLAC, MP3, OGG, WAV)  to play
 
 Make sure your `/boot/firmware/config.txt` has the following entries:
@@ -80,14 +81,14 @@ gpio=25=op,dh
 
 ### Using The Installer Script (Recommended)
 
-First, download the install script:
+Download the install script:
 
 ```bash
 cd /tmp
 curl -kO https://raw.githubusercontent.com/pettarin/mocassino/refs/heads/main/install.sh
 ```
 
-Make sure to inspect all the available options with `--help`:
+Inspect all the available options by issuing the `--help` option:
 
 ```bash
 bash install.sh --help
@@ -115,11 +116,11 @@ Note: this script must be executed as root, for instance with sudo
 
 > [!WARNING]
 > The following commands to install and uninstall the service
-> require privilege elevation, for instance with `sudo` as illustrated.
+> require privilege elevation, for instance with `sudo` as illustrated below.
 
 To install the service with the default options,
 which should be fine for most users,
-simply issue the following command:
+simply execute the script without arguments nor options:
 
 ```bash
 sudo bash install.sh
@@ -137,7 +138,7 @@ sudo bash install.sh
 The last steps of the installation script
 start the service (you should see the application GUI drawn
 on the display, similar to the screenshots shown below),
-and prints its status:
+and then print its status:
 
 ```bash
 ...
@@ -167,9 +168,12 @@ so that they are applied out-of-the-box
 instead of requiring the user to change them via the application GUI
 or editing the configuration file.
 For example, to rotate the display by 180 degrees
-(which is useful when using a Flirc case for a Raspberry Pi Zero 2)
-and to set the root directory of the music library at `/music`
-(make sure that `mocassino:audio` can read and traverse it!):
+(which is useful when using a
+[Flirc case for a Raspberry Pi Zero 2](https://flirc.tv/products/flirc-raspberrypizero?variant=43085036519656)
+) and to set the root directory of the music library at `/music`
+(make sure that user `mocassino` and/or group `audio`
+can read and traverse it!)
+instead of the default `/`:
 
 ```bash
 sudo bash install.sh --display-orientation 180 --library-directory-path /music
@@ -184,7 +188,7 @@ sudo bash install.sh --display-orientation 180 --library-directory-path /music
 ...
 ```
 
-To uninstall the service and remove all files created by it:
+To uninstall the service and remove all the files created by it:
 
 ```bash
 sudo bash install.sh --uninstall
