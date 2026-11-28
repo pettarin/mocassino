@@ -69,6 +69,14 @@ sudo bash install.sh
 sudo bash install.sh --display-orientation 180 --library-directory-path /music --run-as-group audio --run-as-user dietpi
 ```
 
+By default, the service runs as the `mocassino` user (see `--run-as-user`).
+If the user to run the service as does not exist,
+the installation script creates it as a system user,
+adding it to the `audio`, `gpio`, and `spi` groups.
+The installation script also installs `/etc/sudoers.d/999_mocassino`,
+allowing that user to reboot or shut down the host
+and to restart the service without being prompted for a password.
+
 The installation script starts the service,
 you should be seeing its interface drawn
 on the display of the hat.

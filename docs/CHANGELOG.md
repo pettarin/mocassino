@@ -11,6 +11,18 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.8] - To be released
 
+### Added
+
+- The installer script creates the user to run the service as,
+  if it does not exist, adding it to the `audio`, `gpio`, and `spi` groups
+- The installer script installs `/etc/sudoers.d/999_mocassino`,
+  unless `--no-install-sudoers` is specified, and removes it when uninstalling
+
+### Changed
+
+- The installer script runs the service as the `mocassino` user by default,
+  instead of `pi`
+
 ## [0.0.7] - 2026-11-27
 
 ### Added

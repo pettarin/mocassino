@@ -1,6 +1,6 @@
 # This file is part of the mocassino project
 
-pi ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -h now
-pi ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -r now
-pi ALL=(ALL) NOPASSWD: /usr/bin/systemctl reboot
-pi ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart mocassino.service
+mocassino ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -h now
+mocassino ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -r now
+mocassino ALL=(ALL) NOPASSWD: /usr/bin/systemctl reboot
+mocassino ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart mocassino.service

@@ -9,7 +9,7 @@ After=sound.target
 Type=simple
 # assume mocassino is installed in /opt/mocassino/venv,
 # and /opt/mocassino/run exists, acting as the working directory
-User=pi
+User=mocassino
 Group=audio
 Environment=LG_WD=/opt/mocassino/run
 Environment=HOME=/opt/mocassino/run

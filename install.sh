@@ -17,7 +17,7 @@ DEFAULT_ALSA_CARD_NUMBER="0"
 DEFAULT_DISPLAY_ORIENTATION="0"
 DEFAULT_LIBRARY_DIRECTORY_PATH="/"
 DEFAULT_RUN_AS_GROUP="audio"
-DEFAULT_RUN_AS_USER="pi"
+DEFAULT_RUN_AS_USER="mocassino"
 
 # ###########################################################################
 # DO NOT MODIFY BELOW THIS LINE!
@@ -51,8 +51,16 @@ EXECUTABLE_FILE_PATH="$VENV_DIRECTORY_PATH/bin/$EXECUTABLE_FILE_NAME"
 
 SERVICE_SYSTEMD_UNIT_FILE_PATH="/lib/systemd/system/$SERVICE_SYSTEMD_UNIT_FILE_NAME"
 
+SUDOERS_FILE_PATH="/etc/sudoers.d/999_$SERVICE_NAME"
+
+# Supplementary groups of the user to run the service as,
+# if it does not exist and it is created by this script;
+# groups not existing on the host are skipped
+RUN_AS_USER_SUPPLEMENTARY_GROUPS=("audio" "gpio" "spi")
+
 # Script logic starts here
 ALSA_CARD_NUMBER="$DEFAULT_ALSA_CARD_NUMBER"
+INSTALL_SUDOERS=1
 INSTALL_SYSTEMD=1
 INSTALL_VENV=1
 LIBRARY_DIRECTORY_PATH="$DEFAULT_LIBRARY_DIRECTORY_PATH"
@@ -79,6 +87,10 @@ while [[ $# -gt 0 ]]; do
         --library-directory-path)
             LIBRARY_DIRECTORY_PATH="$2"
             shift 2
+            ;;
+        --no-install-sudoers)
+            INSTALL_SUDOERS=0
+            shift
             ;;
         --no-install-systemd)
             INSTALL_SYSTEMD=0
@@ -124,6 +136,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --alsa-card-number NUMBER             Use the ALSA card NUMBER for the software volume control (default: '$DEFAULT_ALSA_CARD_NUMBER')"
             echo "  --display-orientation [0|90|180|270]  Configure the specified display orientation (default: '$DEFAULT_DISPLAY_ORIENTATION')"
             echo "  --library-directory-path PATH         Configure the specified PATH as the root directory for the library (default: '$DEFAULT_LIBRARY_DIRECTORY_PATH')"
+            echo "  --no-install-sudoers                  Do not install the sudoers file"
             echo "  --no-install-systemd                  Do not install the systemd service"
             echo "  --no-install-venv                     Do not install the virtual environment"
             echo "  --no-uninstall-first                  Do not remove a previous installation before installing"
@@ -131,7 +144,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --no-write-configuration              Do not write the configuration to file"
             echo "  --run-arguments STRING                Use the provided STRING as argument to the ExecStart command line of the systemd service (default: '$RUN_ARGUMENTS')"
             echo "  --run-as-group STRING                 Use the provided STRING as group for the service (default: '$DEFAULT_RUN_AS_GROUP')"
-            echo "  --run-as-user STRING                  Use the provided STRING as user for the service (default: '$DEFAULT_RUN_AS_USER')"
+            echo "  --run-as-user STRING                  Use the provided STRING as user for the service, creating it if it does not exist (default: '$DEFAULT_RUN_AS_USER')"
             echo "  --uninstall                           Remove a previous installation and exit"
             echo ""
             echo "Note: this script must be executed as root, for instance with sudo"
@@ -156,15 +169,12 @@ if [[ ! "$DISPLAY_ORIENTATION" =~ ^(0|90|180|270)$ ]]; then
     exit 1
 fi
 
-# Check the group and the user of the service exist
+# Check the group of the service exists
 # except when uninstalling only
+# (the user of the service is created later, if it does not exist)
 if [[ $UNINSTALL_ONLY -eq 0 ]]; then
     if ! getent group "$RUN_AS_GROUP" > /dev/null; then
         echo "[ERRO] The group to run the service as does not exist: '$RUN_AS_GROUP'"
-        exit 1
-    fi
-    if ! getent passwd "$RUN_AS_USER" > /dev/null; then
-        echo "[ERRO] The user to run the service as does not exist: '$RUN_AS_USER'"
         exit 1
     fi
 fi
@@ -180,6 +190,7 @@ echo "[INFO] ALSA card number:          '$ALSA_CARD_NUMBER'"
 echo "[INFO] ALSA configuration file:   '$ASOUNDRC_FILE_PATH'"
 echo "[INFO] Configuration directory:   '$CONFIG_DIRECTORY_PATH'"
 echo "[INFO] Configuration file:        '$CONFIGURATION_FILE_PATH'"
+echo "[INFO] Sudoers file:              '$SUDOERS_FILE_PATH'"
 echo "[INFO] Configuration arguments:"
 echo "[INFO]      --display-orientation '$DISPLAY_ORIENTATION'"
 echo "[INFO]   --library-directory-path '$LIBRARY_DIRECTORY_PATH'"
@@ -201,6 +212,10 @@ if [[ $UNINSTALL -eq 1 ]]; then
     systemctl daemon-reload
     echo "[INFO] Uninstalled $SERVICE_SYSTEMD_UNIT_FILE_PATH"
 
+    # remove the sudoers file
+    rm -f "$SUDOERS_FILE_PATH"
+    echo "[INFO] Removed $SUDOERS_FILE_PATH"
+
     # remove the venv directory
     rm -rf "$VENV_DIRECTORY_PATH"
     echo "[INFO] Removed $VENV_DIRECTORY_PATH"
@@ -215,6 +230,33 @@ if [[ $UNINSTALL -eq 1 ]]; then
         echo "[INFO] Option --uninstall specified: exit without installing service $SERVICE_NAME"
         exit 0
     fi
+fi
+
+# Create the user of the service, if it does not exist
+if ! getent passwd "$RUN_AS_USER" > /dev/null; then
+    echo "[INFO] Creating user '$RUN_AS_USER' ..."
+
+    # only add the supplementary groups existing on the host
+    SUPPLEMENTARY_GROUPS=""
+    for SUPPLEMENTARY_GROUP in "${RUN_AS_USER_SUPPLEMENTARY_GROUPS[@]}"; do
+        if getent group "$SUPPLEMENTARY_GROUP" > /dev/null; then
+            SUPPLEMENTARY_GROUPS="${SUPPLEMENTARY_GROUPS:+$SUPPLEMENTARY_GROUPS,}$SUPPLEMENTARY_GROUP"
+        else
+            echo "[WARN] Skipping supplementary group not existing on this host: '$SUPPLEMENTARY_GROUP'"
+        fi
+    done
+
+    useradd \
+        --system \
+        --no-create-home \
+        --home-dir "$RUN_DIRECTORY_PATH" \
+        --shell "/usr/sbin/nologin" \
+        --gid "$RUN_AS_GROUP" \
+        --groups "$SUPPLEMENTARY_GROUPS" \
+        "$RUN_AS_USER"
+
+    echo "[INFO] Created user '$RUN_AS_USER' with primary group '$RUN_AS_GROUP' and supplementary groups '$SUPPLEMENTARY_GROUPS'"
+    echo "[INFO] Creating user '$RUN_AS_USER' ... done"
 fi
 
 # Install the venv
@@ -285,6 +327,35 @@ EOF
 
     chown "$RUN_AS_USER:$RUN_AS_GROUP" "$RUN_DIRECTORY_PATH" "$ASOUNDRC_FILE_PATH"
     echo "[INFO] Writing ALSA configuration ... done"
+fi
+
+# Install the sudoers file needed for running
+# the reboot, restart service, and shutdown commands
+# through sudo without prompting for a password
+if [[ $INSTALL_SUDOERS -eq 1 ]]; then
+    echo "[INFO] Installing sudoers file ..."
+
+    # write to a temporary file first, and validate it:
+    # a broken file in /etc/sudoers.d/ would break sudo
+    # (sudo ignores the files with a '.' in their name)
+    cat > "$SUDOERS_FILE_PATH.tmp" <<EOF
+# This file is part of the mocassino project
+
+$RUN_AS_USER ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -h now
+$RUN_AS_USER ALL=(ALL) NOPASSWD: /usr/sbin/shutdown -r now
+$RUN_AS_USER ALL=(ALL) NOPASSWD: /usr/bin/systemctl reboot
+$RUN_AS_USER ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart $SERVICE_SYSTEMD_UNIT_FILE_NAME
+EOF
+
+    chown root:root "$SUDOERS_FILE_PATH.tmp"
+    chmod 0440 "$SUDOERS_FILE_PATH.tmp"
+    if ! visudo -c -f "$SUDOERS_FILE_PATH.tmp" > /dev/null; then
+        rm -f "$SUDOERS_FILE_PATH.tmp"
+        echo "[ERRO] The sudoers file is not valid, not installing it: '$SUDOERS_FILE_PATH'"
+        exit 1
+    fi
+    mv "$SUDOERS_FILE_PATH.tmp" "$SUDOERS_FILE_PATH"
+    echo "[INFO] Installing sudoers file ... done"
 fi
 
 # Install the systemd service
