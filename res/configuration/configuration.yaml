@@ -57,7 +57,8 @@ run:
     on_volume_change: true
 screenshot:
   output_directory_path: /opt/mocassino/run/.screenshots
-  signal_single: USR1
+  signals:
+    single: USR1
 startup:
   playlist: use_saved
   state: use_saved

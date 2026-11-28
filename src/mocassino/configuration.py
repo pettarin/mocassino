@@ -64,7 +64,7 @@ from mocassino.defaults import (
     DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE,
     DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH,
-    DEFAULT_SCREENSHOT_SIGNAL_SINGLE,
+    DEFAULT_SCREENSHOT_SIGNALS_SINGLE,
     DEFAULT_STARTUP_PLAYLIST,
     DEFAULT_STARTUP_STATE,
     DEFAULT_STARTUP_VOLUME,
@@ -202,19 +202,27 @@ class RunConfiguration:
 
 
 @dataclass(frozen=True)
+class ScreenshotSignalsConfiguration:
+    """The signals asking the running service for screenshots.
+
+    The single signal is the one asking for a single screenshot (a value of ScreenshotSignal).
+    """
+
+    single: str = DEFAULT_SCREENSHOT_SIGNALS_SINGLE
+
+
+@dataclass(frozen=True)
 class ScreenshotConfiguration:
     """The settings of the screenshots of the display.
 
     The default output directory is expanded (e.g., "~" to "/home/pi") when these
     settings are made.
-    The single signal is the one asking the service for a single screenshot
-    (a value of ScreenshotSignal).
     """
 
     output_directory_path: Path = field(
         default_factory=DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH.expanduser
     )
-    signal_single: str = DEFAULT_SCREENSHOT_SIGNAL_SINGLE
+    signals: ScreenshotSignalsConfiguration = field(default_factory=ScreenshotSignalsConfiguration)
 
 
 @dataclass(frozen=True)
@@ -303,7 +311,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
         },
         "screenshot": {
             "output_directory_path": _to_path,
-            "signal_single": _to_str,
+            "signals": _to_screenshot_signals,
         },
         "startup": {
             "playlist": _to_str,
@@ -408,9 +416,9 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             configuration.run.refresh_delay,
             configuration.run.refresh_delay in REFRESH_DELAY_CHOICES,
         ),
-        "screenshot.signal_single": (
-            configuration.screenshot.signal_single,
-            configuration.screenshot.signal_single in list(ScreenshotSignal),
+        "screenshot.signals.single": (
+            configuration.screenshot.signals.single,
+            configuration.screenshot.signals.single in list(ScreenshotSignal),
         ),
         "startup.playlist": (
             configuration.startup.playlist,
@@ -550,6 +558,19 @@ def _to_save_state(value: object) -> SaveStateConfiguration:
     """
     coercers = dict.fromkeys(asdict(SaveStateConfiguration()), _to_bool)
     return SaveStateConfiguration(**_to_nested(value, "run.save_state", coercers))
+
+
+def _to_screenshot_signals(value: object) -> ScreenshotSignalsConfiguration:
+    """Coerce a mapping of strings to the signals asking for screenshots.
+
+    The signals missing, or set to None, take their defaults.
+    Whether each signal is one of its choices is checked with the other settings.
+
+    :raises ConfigurationError: if a signal is unknown, or its value is not a string
+    :raises TypeError: if the value is not a mapping
+    """
+    coercers = dict.fromkeys(asdict(ScreenshotSignalsConfiguration()), _to_str)
+    return ScreenshotSignalsConfiguration(**_to_nested(value, "screenshot.signals", coercers))
 
 
 def _to_str(value: object) -> str:

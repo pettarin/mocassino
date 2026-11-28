@@ -94,7 +94,7 @@ DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE: bool = True
 # Where the screenshots are saved; expanded when the configuration is made
 DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH: Path = Path("~/.screenshots")
 # The signal asking the service for a single screenshot
-DEFAULT_SCREENSHOT_SIGNAL_SINGLE: str = ScreenshotSignal.USR1.value
+DEFAULT_SCREENSHOT_SIGNALS_SINGLE: str = ScreenshotSignal.USR1.value
 DEFAULT_STARTUP_PLAYLIST: str = StartupPlaylist.USE_SAVED.value
 DEFAULT_STARTUP_STATE: str = StartupState.USE_SAVED.value
 DEFAULT_STARTUP_VOLUME: str = StartupVolume.USE_SAVED.value

@@ -402,7 +402,7 @@ def run(options: GlobalOptions, background: bool | None) -> None:
 
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
-        screenshot_signal = f"SIG{effective.screenshot.signal_single}"
+        screenshot_signal = f"SIG{effective.screenshot.signals.single}"
         # The signals that could ask for a screenshot, but do not, are given a handler
         # doing nothing: otherwise, they would terminate or suspend the service.
         # They are not ignored (SIG_IGN), as the commands run by the service

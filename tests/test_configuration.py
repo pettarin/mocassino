@@ -21,6 +21,7 @@ from mocassino.configuration import (
     RunConfiguration,
     SaveStateConfiguration,
     ScreenshotConfiguration,
+    ScreenshotSignalsConfiguration,
     StartupConfiguration,
     SystemConfiguration,
     UiElementsConfiguration,
@@ -86,7 +87,8 @@ class TestConfiguration:
             ),
         )
         assert configuration.screenshot == ScreenshotConfiguration(
-            output_directory_path=home / ".screenshots", signal_single="USR1"
+            output_directory_path=home / ".screenshots",
+            signals=ScreenshotSignalsConfiguration(single="USR1"),
         )
         assert configuration.startup == StartupConfiguration(
             playlist="use_saved", state="use_saved", volume="use_saved"
@@ -145,7 +147,7 @@ class TestConfiguration:
             },
             "screenshot": {
                 "output_directory_path": str(home / ".screenshots"),
-                "signal_single": "USR1",
+                "signals": {"single": "USR1"},
             },
             "startup": {
                 "playlist": "use_saved",
@@ -231,7 +233,8 @@ class TestLoadConfiguration:
             "    on_refresh: true\n"
             "screenshot:\n"
             "  output_directory_path: ~/shots\n"
-            "  signal_single: USR2\n"
+            "  signals:\n"
+            "    single: USR2\n"
             "startup:\n"
             "  volume: use_default\n"
             "system:\n"
@@ -255,7 +258,8 @@ class TestLoadConfiguration:
                 save_state=SaveStateConfiguration(on_refresh=True),
             ),
             screenshot=ScreenshotConfiguration(
-                output_directory_path=tmp_path / "shots", signal_single="USR2"
+                output_directory_path=tmp_path / "shots",
+                signals=ScreenshotSignalsConfiguration(single="USR2"),
             ),
             startup=StartupConfiguration(volume="use_default"),
             system=SystemConfiguration(
@@ -318,13 +322,6 @@ class TestLoadConfiguration:
             ("run", "refresh_delay", 3),
             ("run", "refresh_delay", "0.5"),
             ("screenshot", "output_directory_path", 5),
-            ("screenshot", "signal_single", "HUP"),
-            ("screenshot", "signal_single", "INT"),
-            ("screenshot", "signal_single", "KILL"),
-            ("screenshot", "signal_single", "SIGUSR1"),
-            ("screenshot", "signal_single", "TERM"),
-            ("screenshot", "signal_single", "usr1"),
-            ("screenshot", "signal_single", 10),
             ("startup", "playlist", "shuffle"),
             ("startup", "playlist", "saved"),
             ("startup", "playlist", "Use saved"),
@@ -423,8 +420,38 @@ class TestLoadConfiguration:
 
     @pytest.mark.parametrize("name", ["TTIN", "TTOU", "USR1", "USR2"])
     def test_screenshot_signals(self, tmp_path, name):
-        path = write_yaml(tmp_path, f"screenshot:\n  signal_single: {name}\n")
-        assert load_configuration(path).screenshot.signal_single == name
+        path = write_yaml(tmp_path, f"screenshot:\n  signals:\n    single: {name}\n")
+        assert load_configuration(path).screenshot.signals.single == name
+
+    def test_screenshot_signals_partial_or_empty(self, tmp_path):
+        path = write_yaml(tmp_path, "screenshot:\n  signals:\n    single:\n")
+        assert load_configuration(path).screenshot.signals == ScreenshotSignalsConfiguration()
+        path = write_yaml(tmp_path, "screenshot:\n  signals:\n")
+        assert load_configuration(path).screenshot.signals == ScreenshotSignalsConfiguration()
+
+    def test_screenshot_signals_not_a_mapping(self):
+        with pytest.raises(ConfigurationError, match="Invalid value for 'screenshot.signals'"):
+            load_configuration(overrides={"screenshot": {"signals": "USR1"}})
+
+    @pytest.mark.parametrize("value", ["HUP", "INT", "KILL", "SIGUSR1", "TERM", "usr1", 10])
+    def test_screenshot_signals_not_valid(self, value):
+        with pytest.raises(
+            ConfigurationError, match=f"Invalid value for 'screenshot.signals.single': {value!r}"
+        ):
+            load_configuration(overrides={"screenshot": {"signals": {"single": value}}})
+
+    def test_screenshot_signals_unknown(self):
+        with pytest.raises(
+            ConfigurationError, match="Unknown configuration keys: screenshot.signals.double"
+        ):
+            load_configuration(overrides={"screenshot": {"signals": {"double": "USR2"}}})
+
+    def test_screenshot_signal_single_old_key_is_unknown(self, tmp_path):
+        path = write_yaml(tmp_path, "screenshot:\n  signal_single: USR1\n")
+        with pytest.raises(
+            ConfigurationError, match="Unknown configuration keys: screenshot.signal_single"
+        ):
+            load_configuration(path)
 
     @pytest.mark.parametrize("playlist", ["open_library", "use_moc_state", "use_saved"])
     def test_startup_playlists(self, tmp_path, playlist):

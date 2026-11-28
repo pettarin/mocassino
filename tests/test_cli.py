@@ -886,7 +886,7 @@ class TestRunCommand:
         self, runner, app, daemonize, set_signal, tmp_path, caplog, name, expected
     ):
         path = tmp_path / "custom.yaml"
-        path.write_text(f"screenshot:\n  signal_single: {name}\n", encoding="utf-8")
+        path.write_text(f"screenshot:\n  signals:\n    single: {name}\n", encoding="utf-8")
         with caplog.at_level(logging.INFO, logger="mocassino.cli"):
             result = runner.invoke(main, ["-c", str(path), "-l", str(tmp_path), "run"])
         assert result.exit_code == 0
