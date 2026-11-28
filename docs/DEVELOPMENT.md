@@ -5,6 +5,23 @@
 > to manage virtual environments; feel free to replace it
 > with your favorite tool (`conda`, `uv`, etc.).
 
+
+## Requirements
+
+In addition to the requirements described in the main
+[README](../README.md)
+file, make sure to have:
+
+- Python 3.13 or later
+- A package/virtual environment manager tool
+  (e.g., `micromamba`, `conda`, `uv`, etc.)
+- The APT packages mentioned in the following shell:
+  ```bash
+  sudo apt update
+  sudo apt install alsa-utils build-essential liblgpio-dev moc python3-dev python3-pip python3-venv swig
+  ```
+
+
 ## Setup Development Environment
 
 Clone this repository and install from source
@@ -49,6 +66,8 @@ the Tk-based simulator, starting it with:
 ```bash
 (mocassino_dev) $ mocassino --simulator run --foreground
 ```
+
+TODO: add here a screenshot of the simulator
 
 The
 [CLI Usage](cli/INDEX.md)
@@ -98,17 +117,6 @@ For development, it is normally helpful to run it on foreground:
 $ mocassino run --foreground
 ```
 
-> [!NOTE]
-> Directory `/opt/mocassino/run` is the home location
-> for the `systemd` service,
-> as set up by the recommended installer script.
->
-> When `mocassino` is run outside the `systemd` service,
-> its home location is the home directory of the user running the application:
-> for instance, the configuration file and state file will be located
-> in the `~/.config/mocassino` directory,
-> and the MOC directory will be `~/.moc`.
-
 To stop the service, send a `CTRL+C` in the shell running it,
 or a `SIGTERM` signal from another shell (e.g., `killall mocassino`).
 
@@ -120,6 +128,17 @@ the hat display and buttons:
 ```bash
 $ mocassino --simulator run --foreground
 ```
+
+#### Configuration Files
+
+Directory `/opt/mocassino/run` is the home location
+for the `systemd` service, as set up by the installer script.
+
+When `mocassino` is run outside the `systemd` service,
+its home location is the home directory of the user running the application:
+for instance, the configuration file and state file will be located
+in the `~/.config/mocassino` directory,
+and the MOC directory will be `~/.moc`.
 
 #### Signals
 

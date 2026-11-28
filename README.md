@@ -7,37 +7,73 @@ for Raspberry Pi devices with Pimoroni Pirate Audio hats
 ## Overview
 
 `mocassino` is a background service
-turning a Raspberry Pi device with a Pimoroni Pirate Audio hat
-into a small standalone audio player.
+turning a
+[Raspberry Pi](https://www.raspberrypi.com/)
+device with a
+[Pimoroni](https://shop.pimoroni.com/)
+Pirate Audio hat into a standalone audio player
+for local audio files that can be used even when fully offline.
 
 The service handles the four buttons of the hat,
 pilots its display, and delegates the playback to
 [MOC](https://moc.daper.net/) (music on console),
 which it controls by running `mocp` commands.
 
+TODO: add here a photograph of the actual device running mocassino
+
+The supported
+[Pimoroni](https://shop.pimoroni.com/)
+Pirate Audio hats are those featuring
+the 1.3" IPS color LCD (240x240 px, ST7789 driver) display
+with four tactile buttons and a DAC:
+
+- [Pirate Audio: 3W Stereo Amp](https://shop.pimoroni.com/en-eu/products/pirate-audio-3w-stereo-amp?variant=31189753233491)
+- [Pirate Audio: Headphone Amp](https://shop.pimoroni.com/en-eu/products/pirate-audio-headphone-amp?variant=31189750480979)
+- [Pirate Audio: Line-out](https://shop.pimoroni.com/en-eu/products/pirate-audio-line-out?variant=31189750546515)
+- [Pirate Audio: Speaker](https://shop.pimoroni.com/en-eu/products/pirate-audio-mini-speaker?variant=31189753692243)
 
 ## Features
 
 - Playback control with the buttons of the hat:
   play/pause, previous/next track,
   seek backward/forward, volume down/up
-- Playback information on the display of the hat:
+- Playback information rendered on the display of the hat:
   artist, title, and album of the current track,
-  playback progress, volume, and the icons of the actions of the buttons
-- Menu to browse the music root directory
-  and play a directory or a single FLAC, MP3, OGG, or WAV file
+  playback progress, volume, etc.
+- Adjustable screen brightness and timeout
+- Configurable, minimal UI (elements, colors, etc.)
+- Music library directory browser: select a directory
+  or a single audio file to play
 - Menu to change most of the settings of the running service
 - Settings stored in a YAML configuration file
-- Simulator window replacing the buttons and the display,
-  to run the service on a PC without the hardware
+- Save the playback state and volume on exit,
+  and restore them on the next boot
+- Configurable behavior on boot and on exit
+- To develop/debug on a PC without the hardware:
+  built-in Tk-based simulator for the display and the buttons
 
 
 ## Requirements
 
-- A Raspberry Pi device with a Pimoroni Pirate Audio hat,
-  with MOC (music on console) installed
-- Python 3.13 or later
-- A package/virtual environment manager tool (e.g., `micromamba`, `conda`, `uv`, etc.)
+- Raspberry Pi device (3/4/5 or Zero/Zero 2)
+- One of the supported Pimoroni Pirate Audio hats listed above
+- Supported OS: Raspberry Pi OS 64-bit Full or Lite (trixie), DietPi 64-bit (trixie)
+- Some local audio files (FLAC, MP3, OGG, WAV)  to play
+
+Make sure your `/boot/firmware/config.txt` has the following entries:
+
+```
+# enable SPI
+dtparam=spi=on
+
+# prevent pin GPIO 9 to be claimed for MISO,
+# as it is needed to drive the hat display
+dtoverlay=spi0-2cs,no_miso
+
+# enable the DAC
+dtoverlay=hifiberry-dac
+gpio=25=op,dh
+```
 
 
 ## Installation
@@ -55,6 +91,26 @@ Make sure to inspect all the available options with `--help`:
 
 ```bash
 bash install.sh --help
+Usage: bash install.sh [options]
+
+Options:
+  --alsa-card-number NUMBER             Use the ALSA card NUMBER for the software volume control (default: '0')
+  --display-orientation [0|90|180|270]  Configure the specified display orientation (default: '0')
+  --library-directory-path PATH         Configure the specified PATH as the root directory for the library (default: '/')
+  --no-install-apt-dependencies         Do not install the required APT packages (alsa-utils build-essential liblgpio-dev moc python3-dev python3-pip python3-venv swig)
+  --no-install-sudoers                  Do not install the sudoers file
+  --no-install-systemd                  Do not install the systemd service
+  --no-install-venv                     Do not install the virtual environment
+  --no-uninstall-first                  Do not remove a previous installation before installing
+  --no-write-alsa-configuration         Do not write the ALSA configuration to file
+  --no-write-configuration              Do not write the configuration to file
+  --run-arguments STRING                Use the provided STRING as argument to the ExecStart command line of the systemd service (default: 'run --foreground')
+  --run-as-group STRING                 Use the provided STRING as group for the service (default: 'audio')
+  --run-as-user STRING                  Use the provided STRING as user for the service, creating it if it does not exist (default: 'mocassino')
+  --uninstall                           Remove a previous installation and exit
+  --uninstall-user                      When removing a previous installation, also remove the user created by this script
+
+Note: this script must be executed as root, for instance with sudo
 ```
 
 > [!WARNING]
@@ -72,11 +128,11 @@ sudo bash install.sh
 [INFO]   group: 'audio'
 [INFO]    user: 'mocassino'
 ...
+    The installation takes between 1 and 5 minutes,
+    depending on the device and your connection.
+...
+[INFO] Installation of mocassino complete
 ```
-
-> [!INFO]
-> The installation takes between 1 and 5 minutes,
-> depending on the device and your connection bandwidth.
 
 The last steps of the installation script
 start the service (you should see the application GUI drawn
@@ -132,14 +188,14 @@ To uninstall the service and remove all files created by it:
 
 ```bash
 sudo bash install.sh --uninstall
+[INFO] Running installation as:   '0' (root)
+...
+[INFO] Uninstalling service mocassino ...
+...
+[INFO] Uninstalling service mocassino ... done
+[INFO] Option --uninstall specified: exit without installing service mocassino
 ```
 
-To remove also the user the service runs on
-(only if it was created by the install script!):
-
-```bash
-sudo bash install.sh --uninstall --uninstall-user
-```
 
 ### Developers And Advanced Users
 
@@ -169,7 +225,7 @@ as detailed in the subsections "Menu Mode" below.
 
 ### Buttons
 
-TODO add a picture of the board here
+TODO: add here a photograph of the actual device running mocassino
 
 | Button | Location     |
 |--------|--------------|
@@ -206,8 +262,7 @@ The default actions for the four buttons of the hat are:
 
 ### Configuration Files
 
-The permanent settings, including the action of each button,
-are stored in the file located at
+The permanent settings are stored in the file located at
 `/opt/mocassino/run/.config/mocassino/configuration.yaml`,
 an example of which can be found at
 [res/configuration/configuration.yaml](https://github.com/pettarin/mocassino/blob/main/res/configuration/configuration.yaml).
