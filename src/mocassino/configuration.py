@@ -41,6 +41,7 @@ from mocassino.defaults import (
     DEFAULT_DISPLAY_BRIGHTNESS,
     DEFAULT_DISPLAY_FONT_FILE_PATH,
     DEFAULT_DISPLAY_ORIENTATION,
+    DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH,
     DEFAULT_DISPLAY_TARGET,
     DEFAULT_DISPLAY_TIMEOUT,
     DEFAULT_DISPLAY_UI_ELEMENTS_RIGHT_TIMER_VALUE,
@@ -133,6 +134,9 @@ class DisplayConfiguration:
     colors: ColorsConfiguration = field(default_factory=ColorsConfiguration)
     font_file_path: Path | None = DEFAULT_DISPLAY_FONT_FILE_PATH
     orientation: int = DEFAULT_DISPLAY_ORIENTATION
+    screenshots_directory_path: Path = field(
+        default_factory=DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH.expanduser
+    )
     target: str = DEFAULT_DISPLAY_TARGET
     timeout: int = DEFAULT_DISPLAY_TIMEOUT
     ui_elements: UiElementsConfiguration = field(default_factory=UiElementsConfiguration)
@@ -239,6 +243,9 @@ class Configuration:
         values["display"]["font_file_path"] = (
             None if font_file_path is None else str(font_file_path)
         )
+        values["display"]["screenshots_directory_path"] = str(
+            self.display.screenshots_directory_path
+        )
         values["library"]["directory_path"] = str(self.library.directory_path)
         values["system"]["reboot_command"] = list(self.system.reboot_command)
         values["system"]["restart_service_command"] = list(self.system.restart_service_command)
@@ -264,6 +271,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             "colors": _to_colors,
             "font_file_path": _to_path,
             "orientation": _to_int,
+            "screenshots_directory_path": _to_path,
             "target": _to_str,
             "timeout": _to_int,
             "ui_elements": _to_ui_elements,

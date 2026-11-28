@@ -33,6 +33,11 @@ from mocassino.defaults import DEFAULT_CONFIGURATION_FILE_PATH
 from mocassino.simulator.tk import TkSimulator
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
+# The file holding the name of this process, on Linux
+PROCESS_NAME_FILE_PATH: Path = Path("/proc/self/comm")
+# The name given to the process of the service, so that it can be found by name
+# (e.g., by killall): otherwise, it is the one of the Python interpreter
+SERVICE_PROCESS_NAME: str = "mocassino"
 SYSLOG_SOCKET_PATH: Path = Path("/dev/log")
 
 
@@ -182,6 +187,17 @@ def _run_with_simulator(app: App, simulator: TkSimulator) -> None:
         thread.join()
     if errors:
         raise errors[0]
+
+
+def _set_process_name(name: str) -> None:
+    """Give this process the given name, if the system allows it (i.e., on Linux).
+
+    :param name: the name, of 15 characters at most
+    """
+    try:
+        PROCESS_NAME_FILE_PATH.write_text(name)
+    except OSError as exc:
+        LOGGER.debug("Cannot set the name of the process to '%s': %s", name, exc)
 
 
 @click.command()
@@ -348,6 +364,9 @@ def run(options: GlobalOptions, background: bool | None) -> None:
 
     A configuration file that is not valid is moved to a backup next to it,
     and replaced with one with the default values, so that the service can start.
+
+    The SIGINT and SIGTERM signals stop the service; the SIGUSR1 signal makes it save
+    a screenshot of the display (e.g., "killall -USR1 mocassino").
     """
     effective = _load_configuration(options, recover=True)
     if background is None:
@@ -360,15 +379,22 @@ def run(options: GlobalOptions, background: bool | None) -> None:
         raise click.ClickException(f"Cannot find '{effective.system.mocp_file_path}'")
     if background:
         _daemonize()
+    _set_process_name(SERVICE_PROCESS_NAME)
     try:
         app = build_app(effective, options.configuration_file_path, options.state_file_path)
 
         def stop(signal_number: int, frame: FrameType | None) -> None:
             app.stop()
 
+        def take_screenshot(signal_number: int, frame: FrameType | None) -> None:
+            app.screenshot()
+
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
-        LOGGER.info("Running, press Ctrl+C or send SIGTERM to stop")
+        signal.signal(signal.SIGUSR1, take_screenshot)
+        LOGGER.info(
+            "Running, press Ctrl+C or send SIGTERM to stop, send SIGUSR1 to save a screenshot"
+        )
         if app.simulator is None:
             app.run()
         else:

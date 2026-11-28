@@ -9,6 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import datetime
 from functools import partial
 from pathlib import Path
 from queue import Empty, Queue
@@ -61,6 +62,8 @@ from mocassino.view.display.st7789 import St7789Display
 from mocassino.view.renderer import Renderer
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
+# The name of the file of a screenshot, without its extension, from when it is taken
+SCREENSHOT_FILE_NAME_FORMAT: str = "%Y%m%d%H%M%S"
 # The playback state each startup state setting asks for; none, for the one using what was saved
 STARTUP_STATES: dict[StartupState, MocState] = {
     StartupState.PAUSE: MocState.PAUSE,
@@ -79,6 +82,8 @@ class App:
     on startup, when the track, the playback state, or the volume changes, at every refresh,
     and on exit.
     When the application starts, the playback saved there is resumed, if possible.
+
+    When asked to (see screenshot), what the display shows is also saved to a PNG file.
     """
 
     def __init__(
@@ -92,12 +97,16 @@ class App:
         simulator: TkSimulator | None = None,
         state_file: StateFile | None = None,
         clock: Callable[[], float] = time.monotonic,
+        screenshots_directory_path: Path | None = None,
+        now: Callable[[], datetime] = datetime.now,
     ) -> None:
         """Initialize the application.
 
         :param simulator: the simulator used as display or button source, if any
         :param state_file: the file where the state is saved, if any
         :param clock: the clock timing the display timeout, in seconds
+        :param screenshots_directory_path: the directory where the screenshots are saved, if any
+        :param now: the clock telling the date and time the screenshots are named after
         """
         # The brightness, in percent, the display has
         self._brightness = state.settings.display_brightness
@@ -113,9 +122,13 @@ class App:
         # When a button was last pressed (or the application started), on the clock
         self._last_press = clock()
         self._moc = moc
+        self._now = now
         # What the playlist of the state has been built from (see _update_playlist)
         self._playlist_source: str | None = None
         self._renderer = renderer
+        # Set when a screenshot is asked for; it is taken by the main loop, at its next step
+        self._screenshot = threading.Event()
+        self._screenshots_directory_path = screenshots_directory_path
         self._simulator = simulator
         self._state = state
         self._state_file = state_file
@@ -242,6 +255,28 @@ class App:
         state = self._state
         return (state.status.file_path, state.status.state, state.volume)
 
+    def _take_screenshot(self) -> None:
+        """Save what the display shows to a PNG file, named after the current date and time.
+
+        The frame is drawn again from the state, upright, whatever the orientation
+        of the display, and even if the display has been turned off by the timeout.
+        The directory of the screenshots is created, if needed.
+        An error is logged, not raised, so that the main loop goes on.
+        """
+        directory_path = self._screenshots_directory_path
+        if directory_path is None:
+            LOGGER.warning("Cannot save the screenshot: there is no directory to save it to")
+            return
+        name = self._now().strftime(SCREENSHOT_FILE_NAME_FORMAT)
+        path = directory_path / f"{name}.png"
+        try:
+            directory_path.mkdir(parents=True, exist_ok=True)
+            self._renderer.render(self._state, rotated=False).save(path, format="PNG")
+        except OSError as exc:
+            LOGGER.error("Cannot save the screenshot to '%s': %s", path, exc)
+        else:
+            LOGGER.info("Screenshot saved to '%s'", path)
+
     def _update_playlist(self) -> None:
         """Rebuild the playlist of the state, if the current track is played from elsewhere.
 
@@ -283,6 +318,13 @@ class App:
                 self.step()
         finally:
             self.close()
+
+    def screenshot(self) -> None:
+        """Ask the main loop to save a screenshot; it does so within the refresh delay.
+
+        It can be called from a signal handler, or from another thread.
+        """
+        self._screenshot.set()
 
     @property
     def simulator(self) -> TkSimulator | None:
@@ -341,6 +383,7 @@ class App:
         Wait for a button event, for the refresh delay at most; handle all the events in the queue;
         then update the state from MOC, save it if the settings say so, and draw it,
         unless the display has been turned off by the timeout.
+        Last, a screenshot is saved, if one has been asked for.
         A button press turns the display back on, if off: then, it does nothing else,
         and neither do the other events in the queue (e.g., those of a held button).
         """
@@ -370,6 +413,9 @@ class App:
         self._apply_timeout()
         if self._display_on:
             self._draw()
+        if self._screenshot.is_set():
+            self._screenshot.clear()
+            self._take_screenshot()
 
     def stop(self) -> None:
         """Ask the main loop to end; it does so within the refresh delay."""
@@ -603,4 +649,5 @@ def build_app(
         button_source=_build_button_source(configuration, simulator),
         simulator=simulator,
         state_file=state_file,
+        screenshots_directory_path=configuration.display.screenshots_directory_path,
     )

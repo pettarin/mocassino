@@ -11,6 +11,17 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.9] - To be released
 
+### Added
+
+- Saving a screenshot of the display to a PNG file
+  when the service receives the `SIGUSR1` signal (e.g., `killall -USR1 mocassino`)
+- The `display.screenshots_directory_path` setting, defaulting to `~/.screenshots`
+
+### Changed
+
+- The process of the running service is named `mocassino`,
+  instead of after the Python interpreter
+
 
 ## [0.0.8] - 2026-11-28
 

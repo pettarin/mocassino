@@ -67,6 +67,8 @@ DEFAULT_DISPLAY_BRIGHTNESS: float = 1.0
 # None for the font bundled with mocassino (Roboto Regular)
 DEFAULT_DISPLAY_FONT_FILE_PATH: Path | None = None
 DEFAULT_DISPLAY_ORIENTATION: int = 0
+# Where the screenshots are saved; expanded when the configuration is made
+DEFAULT_DISPLAY_SCREENSHOTS_DIRECTORY_PATH: Path = Path("~/.screenshots")
 DEFAULT_DISPLAY_TARGET: str = DisplayTarget.PIRATEAUDIO.value
 DEFAULT_DISPLAY_TIMEOUT: int = 60
 DEFAULT_DISPLAY_UI_ELEMENTS_RIGHT_TIMER_VALUE: str = RightTimerValue.END_TIME.value

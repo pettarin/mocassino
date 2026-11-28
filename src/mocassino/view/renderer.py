@@ -392,10 +392,13 @@ class Renderer:
             lines = [*lines[: max_lines - 1], " ".join(lines[max_lines - 1 :])]
         return [self._fit(line, font, max_width) for line in lines]
 
-    def render(self, state: AppState) -> Image.Image:
+    def render(self, state: AppState, rotated: bool = True) -> Image.Image:
         """Draw the given state: the current menu, if any, or the playback.
 
-        The frame is then rotated clockwise by the orientation of the display in the settings.
+        The frame is then rotated clockwise by the orientation of the display in the settings,
+        unless asked otherwise (e.g., for a screenshot, to be looked at upright).
+
+        :param rotated: if False, the frame is not rotated, whatever the orientation
         """
         self._colors = parse_colors(state.settings.color_specs())
         image = Image.new("RGB", (WIDTH, HEIGHT), self._colors.background)
@@ -405,7 +408,7 @@ class Renderer:
             self._draw_playback(draw, state)
         else:
             self._draw_menu(draw, menu)
-        rotation = ROTATIONS.get(state.settings.display_orientation)
+        rotation = ROTATIONS.get(state.settings.display_orientation) if rotated else None
         return image if rotation is None else image.transpose(rotation)
 
 

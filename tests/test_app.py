@@ -7,9 +7,11 @@
 import logging
 import subprocess
 from dataclasses import replace
+from datetime import datetime
 from queue import Empty
 
 import pytest
+from PIL import Image
 
 import mocassino.app
 from mocassino.app import App, build_app
@@ -798,6 +800,102 @@ class TestApp:
         with caplog.at_level(logging.ERROR):
             app.step()
         assert "Cannot get the MOC status: Server exited!" in caplog.text
+
+
+class TestScreenshot:
+    """Tests for the screenshots of the App class"""
+
+    @pytest.fixture
+    def directory(self, tmp_path):
+        """The directory of the screenshots, which does not exist yet."""
+        return tmp_path / "some" / "screenshots"
+
+    @pytest.fixture
+    def now(self):
+        """The time of the clock of the application, which the tests move forward."""
+        return [1000.0]
+
+    @pytest.fixture
+    def app(self, mocker, tmp_path, state, moc, display, button_source, directory, now):
+        system = mocker.create_autospec(System, instance=True)
+        controller = Controller(state, moc, Library(tmp_path), system, DEFAULT_BUTTON_MAP)
+        return App(
+            state,
+            controller,
+            moc,
+            Renderer(),
+            display,
+            button_source,
+            clock=lambda: now[0],
+            screenshots_directory_path=directory,
+            now=lambda: datetime(2026, 11, 28, 9, 5, 7),
+        )
+
+    def test_screenshot_is_saved_when_asked_for(self, app, display, directory, caplog):
+        app.screenshot()
+        assert not directory.exists()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.step()
+        path = directory / "20261128090507.png"
+        assert list(directory.iterdir()) == [path]
+        with Image.open(path) as image:
+            assert image.format == "PNG"
+            assert image.mode == "RGB"
+            assert image.tobytes() == display.show.call_args.args[0].tobytes()
+        assert f"Screenshot saved to '{path}'" in caplog.text
+
+    def test_screenshot_is_not_saved_unless_asked_for(self, app, directory):
+        app.step()
+        assert not directory.exists()
+
+    def test_screenshot_is_saved_once(self, app, directory, mocker):
+        save = mocker.spy(Image.Image, "save")
+        app.screenshot()
+        app.screenshot()
+        app.step()
+        app.step()
+        assert save.call_count == 1
+        assert len(list(directory.iterdir())) == 1
+
+    def test_screenshot_is_upright(self, app, state, display, directory):
+        state.settings.display_orientation = 180
+        app.screenshot()
+        app.step()
+        shown = display.show.call_args.args[0]
+        with Image.open(directory / "20261128090507.png") as image:
+            assert image.tobytes() != shown.tobytes()
+            assert image.rotate(180).tobytes() == shown.tobytes()
+
+    def test_screenshot_is_saved_while_the_display_is_off(self, app, display, directory, now):
+        app.step()
+        now[0] += 60
+        app.step()
+        display.turn_off.assert_called_once_with()
+        app.screenshot()
+        app.step()
+        assert (directory / "20261128090507.png").is_file()
+        display.turn_on.assert_not_called()
+        assert display.show.call_count == 1
+
+    def test_screenshot_that_cannot_be_saved_is_logged(self, app, directory, caplog):
+        directory.parent.write_text("not a directory", encoding="utf-8")
+        app.screenshot()
+        with caplog.at_level(logging.ERROR, logger="mocassino.app"):
+            app.step()
+        assert f"Cannot save the screenshot to '{directory / '20261128090507.png'}'" in caplog.text
+        caplog.clear()
+        with caplog.at_level(logging.ERROR, logger="mocassino.app"):
+            app.step()
+        assert caplog.text == ""
+
+    def test_screenshot_without_a_directory_is_not_saved(self, app, tmp_path, mocker, caplog):
+        save = mocker.spy(Image.Image, "save")
+        app._screenshots_directory_path = None
+        app.screenshot()
+        with caplog.at_level(logging.WARNING, logger="mocassino.app"):
+            app.step()
+        assert "Cannot save the screenshot: there is no directory to save it to" in caplog.text
+        save.assert_not_called()
 
 
 class TestBuildApp:
@@ -1901,6 +1999,10 @@ class TestBuildApp:
             app._controller.handle(event)
         run.assert_not_called()
         assert app._state.shutting_down is True
+
+    def test_screenshots_directory(self, tmp_path):
+        app = build_app(self.configuration("none", "none"))
+        assert app._screenshots_directory_path == tmp_path / ".screenshots"
 
     def test_simulator(self):
         app = build_app(self.configuration("simulator", "simulator"))

@@ -16,7 +16,14 @@ from click.testing import CliRunner
 
 import mocassino
 from mocassino.app import App
-from mocassino.cli import _daemonize, _recover_configuration_file, _run_with_simulator, main
+from mocassino.cli import (
+    SERVICE_PROCESS_NAME,
+    _daemonize,
+    _recover_configuration_file,
+    _run_with_simulator,
+    _set_process_name,
+    main,
+)
 from mocassino.configuration import (
     Configuration,
     ConfigurationError,
@@ -492,6 +499,23 @@ class TestRunWithSimulator:
         app.run.assert_called_once_with()
 
 
+class TestSetProcessName:
+    """Tests for the _set_process_name function"""
+
+    def test_name_is_set(self, mocker, tmp_path):
+        path = tmp_path / "comm"
+        mocker.patch("mocassino.cli.PROCESS_NAME_FILE_PATH", path)
+        _set_process_name(SERVICE_PROCESS_NAME)
+        assert path.read_text() == "mocassino"
+
+    def test_name_cannot_be_set(self, mocker, tmp_path, caplog):
+        """Where the name cannot be set (e.g., not on Linux), the service runs anyway."""
+        mocker.patch("mocassino.cli.PROCESS_NAME_FILE_PATH", tmp_path / "missing" / "comm")
+        with caplog.at_level(logging.DEBUG, logger="mocassino.cli"):
+            _set_process_name(SERVICE_PROCESS_NAME)
+        assert "Cannot set the name of the process to 'mocassino'" in caplog.text
+
+
 class TestMain:
     """Tests for the main group"""
 
@@ -557,6 +581,11 @@ class TestRunCommand:
     @pytest.fixture
     def daemonize(self, mocker):
         return mocker.patch("mocassino.cli._daemonize")
+
+    @pytest.fixture(autouse=True)
+    def set_process_name(self, mocker):
+        """Replace _set_process_name, so that the process running the tests keeps its name."""
+        return mocker.patch("mocassino.cli._set_process_name")
 
     @pytest.fixture(autouse=True)
     def set_signal(self, mocker):
@@ -822,10 +851,34 @@ class TestRunCommand:
         result = runner.invoke(main, arguments)
         assert result.exit_code == 0
         handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
-        assert set(handlers) == {signal.SIGINT, signal.SIGTERM}
+        assert set(handlers) == {signal.SIGINT, signal.SIGTERM, signal.SIGUSR1}
         app.stop.assert_not_called()
         handlers[signal.SIGTERM](signal.SIGTERM, None)
         app.stop.assert_called_once_with()
+        app.screenshot.assert_not_called()
+
+    def test_signal_saves_a_screenshot(self, runner, app, arguments, daemonize, set_signal):
+        result = runner.invoke(main, arguments)
+        assert result.exit_code == 0
+        handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
+        app.screenshot.assert_not_called()
+        handlers[signal.SIGUSR1](signal.SIGUSR1, None)
+        app.screenshot.assert_called_once_with()
+        app.stop.assert_not_called()
+
+    def test_process_is_named_after_the_service(
+        self, runner, mocker, app, arguments, daemonize, set_process_name
+    ):
+        """The process is named once in background, as it is that process that keeps running."""
+        calls = mocker.Mock()
+        calls.attach_mock(daemonize, "daemonize")
+        calls.attach_mock(set_process_name, "set_process_name")
+        result = runner.invoke(main, arguments)
+        assert result.exit_code == 0
+        assert calls.mock_calls == [
+            mocker.call.daemonize(),
+            mocker.call.set_process_name("mocassino"),
+        ]
 
     @pytest.mark.parametrize("option", ["-s", "--state-file-path"])
     def test_state_file_is_passed_on(self, runner, mocker, arguments, daemonize, tmp_path, option):

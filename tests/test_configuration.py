@@ -57,6 +57,7 @@ class TestConfiguration:
         assert configuration.display == DisplayConfiguration(
             font_file_path=None,
             orientation=0,
+            screenshots_directory_path=home / ".screenshots",
             target="pirateaudio",
         )
         assert configuration.display.ui_elements == UiElementsConfiguration(
@@ -113,6 +114,7 @@ class TestConfiguration:
                 },
                 "font_file_path": None,
                 "orientation": 0,
+                "screenshots_directory_path": str(home / ".screenshots"),
                 "target": "pirateaudio",
                 "timeout": 60,
                 "ui_elements": {
@@ -206,6 +208,7 @@ class TestLoadConfiguration:
             "display:\n"
             "  brightness: 0.5\n"
             "  font_file_path: ~/font.ttf\n"
+            "  screenshots_directory_path: ~/shots\n"
             "  target: simulator\n"
             "  ui_elements:\n"
             "    show_side_icons: false\n"
@@ -232,6 +235,7 @@ class TestLoadConfiguration:
             display=DisplayConfiguration(
                 brightness=0.5,
                 font_file_path=tmp_path / "font.ttf",
+                screenshots_directory_path=tmp_path / "shots",
                 target="simulator",
                 ui_elements=UiElementsConfiguration(show_side_icons=False),
             ),
@@ -277,6 +281,7 @@ class TestLoadConfiguration:
             ("display", "orientation", -90),
             ("display", "orientation", "90"),
             ("display", "orientation", True),
+            ("display", "screenshots_directory_path", 5),
             ("display", "target", "hdmi"),
             ("display", "timeout", 7),
             ("display", "timeout", -5),

@@ -187,6 +187,13 @@ class TestRenderer:
             assert upright.getpixel((229, 100)) in (ACCENT_COLOR, TRACK_COLOR)
             assert rotated.getpixel(volume_bar) == upright.getpixel((229, 100))
 
+    @pytest.mark.parametrize("orientation", [0, 90, 180, 270])
+    def test_frame_is_not_rotated_when_asked_not_to(self, renderer, orientation):
+        upright = renderer.render(AppState(status=PLAYING))
+        settings = Settings(display_orientation=orientation)
+        frame = renderer.render(AppState(settings=settings, status=PLAYING), rotated=False)
+        assert frame.tobytes() == upright.tobytes()
+
     def test_frame_is_not_rotated_by_default(self, renderer):
         state = AppState(status=PLAYING)
         assert state.settings.display_orientation == 0

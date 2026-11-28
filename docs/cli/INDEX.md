@@ -101,6 +101,33 @@ To stop the service, send it the `SIGTERM` signal:
 $ kill 15875
 ```
 
+#### Saving A Screenshot
+
+To save a screenshot of what the display shows, send the running service
+the `SIGUSR1` signal. Its process is named `mocassino`, so `killall` finds it:
+
+```bash
+# when the service runs as your user
+$ killall -USR1 mocassino
+
+# when the service has been installed with the installer script
+$ sudo killall -USR1 mocassino
+```
+
+The screenshot is saved within the refresh delay (`run.refresh_delay`)
+as a PNG file of 240 x 240 pixels, named after the current date and time,
+in the directory set by `display.screenshots_directory_path`
+(e.g., `~/.screenshots/20261128090507.png`).
+The path of the file is written to the log.
+
+The screenshot is always upright, whatever the `display.orientation`,
+and it is saved even while the display is turned off by the `display.timeout`,
+showing what the display would show.
+
+> [!WARNING]
+> Do not use `systemctl kill --signal=SIGUSR1 mocassino` to send the signal:
+> it also reaches the MOC server, which is terminated by it.
+
 With `-f / --foreground`, the service stays attached to the terminal,
 where it writes its log messages, until `Ctrl+C` is pressed.
 
@@ -268,6 +295,7 @@ display:
     track: dimgray
   font_file_path: null
   orientation: 0
+  screenshots_directory_path: /home/pi/.screenshots
   target: pirateaudio
   timeout: 60
   ui_elements:
@@ -364,6 +392,7 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `display.colors.track` | `dimgray` | The color of the background of the bars, of the title of the menus, and of the scrollbar |
 | `display.font_file_path` | none | The TrueType font; if not set, the bundled Roboto Regular |
 | `display.orientation` | `0` | By how many degrees, clockwise, what is shown on the display is rotated: `0`, `90`, `180`, or `270`; it can be changed from the `Settings` menu |
+| `display.screenshots_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |
 | `display.target` | `pirateaudio` | Where the screen is drawn: `pirateaudio` (or its synonym `st7789`), `none`, or `simulator` |
 | `display.timeout` | `60` | After how many seconds without a button press the display is turned off: `0` (never), `5`, `10`, `15`, `20`, `30`, `60`, `120`, or `300`; the time counts from the start of the service, or from the last button press; any button turns the display on again, without doing anything else; it can be changed from the `Settings` menu |
 | `display.ui_elements.right_timer_value` | `end_time` | What the timer on the right shows in playback mode: `end_time` for the time at which the track ends (its length), or `remaining_time` for the time left until then (e.g., `-3:25`); it can be changed from the `Settings` menu |
