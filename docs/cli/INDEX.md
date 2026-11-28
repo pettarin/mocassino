@@ -143,8 +143,11 @@ The log says when the service starts and stops saving them, and how many it save
 the path of each file is only logged with `-v / --verbose`.
 If one of them cannot be saved, the service stops saving them.
 
-To make the service save no screenshots at all, set `screenshot.on_signal` to `false`:
-it then does nothing when it receives these signals.
+To make the service save a screenshot at each step from when it starts,
+without sending it a signal, set `screenshot.on_main_loop` to `true`.
+
+To make the service do nothing when it receives these signals,
+set `screenshot.on_signal` to `false`.
 
 > [!WARNING]
 > With the default refresh delay, about two screenshots are saved every second,
@@ -348,6 +351,7 @@ run:
     on_track_change: true
     on_volume_change: true
 screenshot:
+  on_main_loop: false
   on_signal: true
   output_directory_path: /home/pi/.screenshots
   signals:
@@ -445,6 +449,7 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `run.save_state.on_state_change` | `true` | Whether the state is saved to the state file when the playback is paused, resumed, or stopped; it can be changed from the `Settings` menu |
 | `run.save_state.on_track_change` | `true` | Whether the state is saved to the state file when the track changes; it can be changed from the `Settings` menu |
 | `run.save_state.on_volume_change` | `true` | Whether the state is saved to the state file when the volume changes; it can be changed from the `Settings` menu |
+| `screenshot.on_main_loop` | `false` | Whether the service saves a screenshot at each step of its main loop from when it starts, as if it had received the `screenshot.signals.start` signal; the `screenshot.signals.stop` signal stops it, if `screenshot.on_signal` is `true` |
 | `screenshot.on_signal` | `true` | Whether the running service saves screenshots when it receives the `screenshot.signals`; if `false`, it does nothing when it receives them |
 | `screenshot.output_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |
 | `screenshot.signals.single` | `USR1` | The signal making the running service save a single screenshot |

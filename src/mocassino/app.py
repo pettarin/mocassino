@@ -647,6 +647,9 @@ def build_app(
     If the buttons or the display are simulated, the application has a simulator,
     which has to be run in the main thread while the application runs in another one.
 
+    If the configuration says so, the application saves a screenshot at each step
+    of its main loop, from the first one.
+
     The volume is the one saved in the state file, if any and if the configuration says
     to use it; otherwise, the default volume of the configuration.
 
@@ -694,7 +697,7 @@ def build_app(
         save_settings=partial(_save_settings, configuration_file_path),
         switch_display=partial(_switch_display, display),
     )
-    return App(
+    app = App(
         state,
         controller,
         moc,
@@ -708,3 +711,6 @@ def build_app(
         state_file=state_file,
         screenshot_output_directory_path=configuration.screenshot.output_directory_path,
     )
+    if configuration.screenshot.on_main_loop:
+        app.start_screenshots()
+    return app

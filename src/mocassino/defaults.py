@@ -91,6 +91,8 @@ DEFAULT_RUN_SAVE_STATE_ON_STARTUP: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE: bool = True
+# Whether the service saves a screenshot at each step of the main loop, from when it starts
+DEFAULT_SCREENSHOT_ON_MAIN_LOOP: bool = False
 # Whether the signals asking the service for screenshots are obeyed
 DEFAULT_SCREENSHOT_ON_SIGNAL: bool = True
 # Where the screenshots are saved; expanded when the configuration is made

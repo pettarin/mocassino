@@ -63,6 +63,7 @@ from mocassino.defaults import (
     DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE,
+    DEFAULT_SCREENSHOT_ON_MAIN_LOOP,
     DEFAULT_SCREENSHOT_ON_SIGNAL,
     DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH,
     DEFAULT_SCREENSHOT_SIGNALS_SINGLE,
@@ -222,12 +223,15 @@ class ScreenshotSignalsConfiguration:
 class ScreenshotConfiguration:
     """The settings of the screenshots of the display.
 
+    On main loop tells whether the service saves a screenshot at each step of its main loop
+    from when it starts, as if it had received the start signal.
     On signal tells whether the signals asking for screenshots are obeyed:
     if not, the service does nothing when it receives them.
     The default output directory is expanded (e.g., "~" to "/home/pi") when these
     settings are made.
     """
 
+    on_main_loop: bool = DEFAULT_SCREENSHOT_ON_MAIN_LOOP
     on_signal: bool = DEFAULT_SCREENSHOT_ON_SIGNAL
     output_directory_path: Path = field(
         default_factory=DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH.expanduser
@@ -320,6 +324,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             "save_state": _to_save_state,
         },
         "screenshot": {
+            "on_main_loop": _to_bool,
             "on_signal": _to_bool,
             "output_directory_path": _to_path,
             "signals": _to_screenshot_signals,

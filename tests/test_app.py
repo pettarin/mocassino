@@ -2143,6 +2143,27 @@ class TestBuildApp:
         run.assert_not_called()
         assert app._state.shutting_down is True
 
+    def test_screenshots_are_not_saved_at_each_step_by_default(self, mocker, tmp_path):
+        mocker.patch("mocassino.model.moc.subprocess.run", side_effect=FileNotFoundError)
+        app = build_app(self.configuration("none", "none"))
+        app.step()
+        assert not (tmp_path / ".screenshots").exists()
+
+    def test_screenshots_are_saved_at_each_step_when_configured(self, mocker, tmp_path):
+        mocker.patch("mocassino.model.moc.subprocess.run", side_effect=FileNotFoundError)
+        configuration = self.configuration("none", "none")
+        configuration = replace(
+            configuration, screenshot=replace(configuration.screenshot, on_main_loop=True)
+        )
+        app = build_app(configuration)
+        app.step()
+        app.step()
+        names = sorted(path.name[15:] for path in (tmp_path / ".screenshots").iterdir())
+        assert names == ["000001.mocassino.png", "000002.mocassino.png"]
+        app.stop_screenshots()
+        app.step()
+        assert len(list((tmp_path / ".screenshots").iterdir())) == 2
+
     def test_screenshots_directory(self, tmp_path):
         app = build_app(self.configuration("none", "none"))
         assert app._screenshot_output_directory_path == tmp_path / ".screenshots"
