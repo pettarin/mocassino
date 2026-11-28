@@ -375,7 +375,8 @@ def run(options: GlobalOptions, background: bool | None) -> None:
     The signals in the configuration make it save a screenshot of the display
     (by default, SIGUSR1: e.g., "killall -USR1 mocassino"), and start and stop saving one
     at each step of its main loop (by default, SIGTTIN and SIGTTOU).
-    The other signals that can be configured for that (by default, SIGUSR2) do nothing.
+    The other signals that can be configured for that (by default, SIGUSR2) do nothing;
+    none of them does anything, if the configuration says not to save screenshots on signals.
     """
     effective = _load_configuration(options, recover=True)
     if background is None:
@@ -410,11 +411,13 @@ def run(options: GlobalOptions, background: bool | None) -> None:
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
         signals = effective.screenshot.signals
-        handlers = {
-            signals.single: take_screenshot,
-            signals.start: start_screenshots,
-            signals.stop: stop_screenshots,
-        }
+        handlers = {}
+        if effective.screenshot.on_signal:
+            handlers = {
+                signals.single: take_screenshot,
+                signals.start: start_screenshots,
+                signals.stop: stop_screenshots,
+            }
         # The signals that could ask for screenshots, but do not, are given a handler
         # doing nothing: otherwise, they would terminate or suspend the service.
         # They are not ignored (SIG_IGN), as the commands run by the service
@@ -424,13 +427,17 @@ def run(options: GlobalOptions, background: bool | None) -> None:
                 signal.Signals[f"SIG{choice.value}"],
                 handlers.get(choice.value, do_nothing),
             )
-        LOGGER.info(
-            "Running, press Ctrl+C or send SIGTERM to stop; send SIG%s to save a screenshot, "
-            "SIG%s to start saving one at each step, SIG%s to stop",
-            signals.single,
-            signals.start,
-            signals.stop,
-        )
+        LOGGER.info("Running, press Ctrl+C or send SIGTERM to stop")
+        if effective.screenshot.on_signal:
+            LOGGER.info(
+                "Send SIG%s to save a screenshot, SIG%s to start saving one at each step, "
+                "SIG%s to stop",
+                signals.single,
+                signals.start,
+                signals.stop,
+            )
+        else:
+            LOGGER.info("The signals asking for screenshots do nothing (screenshot.on_signal)")
         if app.simulator is None:
             app.run()
         else:

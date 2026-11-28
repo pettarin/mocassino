@@ -87,6 +87,7 @@ class TestConfiguration:
             ),
         )
         assert configuration.screenshot == ScreenshotConfiguration(
+            on_signal=True,
             output_directory_path=home / ".screenshots",
             signals=ScreenshotSignalsConfiguration(single="USR1", start="TTIN", stop="TTOU"),
         )
@@ -146,6 +147,7 @@ class TestConfiguration:
                 },
             },
             "screenshot": {
+                "on_signal": True,
                 "output_directory_path": str(home / ".screenshots"),
                 "signals": {"single": "USR1", "start": "TTIN", "stop": "TTOU"},
             },
@@ -232,6 +234,7 @@ class TestLoadConfiguration:
             "  save_state:\n"
             "    on_refresh: true\n"
             "screenshot:\n"
+            "  on_signal: false\n"
             "  output_directory_path: ~/shots\n"
             "  signals:\n"
             "    single: USR2\n"
@@ -258,6 +261,7 @@ class TestLoadConfiguration:
                 save_state=SaveStateConfiguration(on_refresh=True),
             ),
             screenshot=ScreenshotConfiguration(
+                on_signal=False,
                 output_directory_path=tmp_path / "shots",
                 signals=ScreenshotSignalsConfiguration(single="USR2"),
             ),
@@ -321,6 +325,8 @@ class TestLoadConfiguration:
             ("run", "refresh_delay", 0.1),
             ("run", "refresh_delay", 3),
             ("run", "refresh_delay", "0.5"),
+            ("screenshot", "on_signal", "no"),
+            ("screenshot", "on_signal", 0),
             ("screenshot", "output_directory_path", 5),
             ("startup", "playlist", "shuffle"),
             ("startup", "playlist", "saved"),

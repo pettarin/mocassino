@@ -91,6 +91,8 @@ DEFAULT_RUN_SAVE_STATE_ON_STARTUP: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE: bool = True
+# Whether the signals asking the service for screenshots are obeyed
+DEFAULT_SCREENSHOT_ON_SIGNAL: bool = True
 # Where the screenshots are saved; expanded when the configuration is made
 DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH: Path = Path("~/.screenshots")
 # The signals asking the service for a single screenshot,

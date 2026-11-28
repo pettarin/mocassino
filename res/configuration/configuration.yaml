@@ -56,6 +56,7 @@ run:
     on_track_change: true
     on_volume_change: true
 screenshot:
+  on_signal: true
   output_directory_path: /opt/mocassino/run/.screenshots
   signals:
     single: USR1

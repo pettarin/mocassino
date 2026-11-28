@@ -919,9 +919,31 @@ class TestRunCommand:
         assert app.stop_screenshots.call_count == 1
         app.stop.assert_not_called()
         assert (
-            f"send SIG{single} to save a screenshot, SIG{start} to start saving one "
+            f"Send SIG{single} to save a screenshot, SIG{start} to start saving one "
             f"at each step, SIG{stop} to stop"
         ) in caplog.text
+
+    def test_signals_for_the_screenshots_do_nothing_when_turned_off(
+        self, runner, app, daemonize, set_signal, tmp_path, caplog
+    ):
+        path = tmp_path / "custom.yaml"
+        path.write_text("screenshot:\n  on_signal: false\n", encoding="utf-8")
+        with caplog.at_level(logging.INFO, logger="mocassino.cli"):
+            result = runner.invoke(main, ["-c", str(path), "-l", str(tmp_path), "run"])
+        assert result.exit_code == 0
+        handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
+        choices = {signal.SIGTTIN, signal.SIGTTOU, signal.SIGUSR1, signal.SIGUSR2}
+        assert set(handlers) == {signal.SIGINT, signal.SIGTERM, *choices}
+        for choice in choices:
+            handlers[choice](choice, None)
+        app.screenshot.assert_not_called()
+        app.start_screenshots.assert_not_called()
+        app.stop_screenshots.assert_not_called()
+        app.stop.assert_not_called()
+        handlers[signal.SIGTERM](signal.SIGTERM, None)
+        app.stop.assert_called_once_with()
+        assert "to save a screenshot" not in caplog.text
+        assert "The signals asking for screenshots do nothing" in caplog.text
 
     def test_process_is_named_after_the_service(
         self, runner, mocker, app, arguments, daemonize, set_process_name
