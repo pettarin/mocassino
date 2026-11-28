@@ -314,6 +314,12 @@ fi
 # Write configuration file
 if [[ $WRITE_CONFIGURATION -eq 1 ]]; then
     echo "[INFO] Writing configuarion ..."
+
+    # run with the home directory the service will have (see the systemd unit below),
+    # so that the default values relative to it (e.g., the screenshots directory)
+    # are not written as relative to the home directory of root
+    HOME="$RUN_DIRECTORY_PATH" \
+    XDG_CONFIG_HOME="$XDG_CONFIG_DIRECTORY_PATH" \
     $EXECUTABLE_FILE_PATH \
         --display-orientation "$DISPLAY_ORIENTATION" \
         --library-directory-path "$LIBRARY_DIRECTORY_PATH" \

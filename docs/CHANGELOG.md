@@ -11,6 +11,12 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.10] - To be released
 
+### Fixed
+
+- The installer script wrote the screenshots directory in the configuration file
+  as `.screenshots` in the home directory of `root`, where the service cannot write,
+  instead of `/opt/mocassino/run/.screenshots`
+
 
 ## [0.0.9] - 2026-11-28
 
