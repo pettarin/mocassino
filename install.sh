@@ -313,7 +313,7 @@ fi
 
 # Write configuration file
 if [[ $WRITE_CONFIGURATION -eq 1 ]]; then
-    echo "[INFO] Writing configuarion ..."
+    echo "[INFO] Writing configuration ..."
 
     # run with the home directory the service will have (see the systemd unit below),
     # so that the default values relative to it (e.g., the screenshots directory)
@@ -329,7 +329,7 @@ if [[ $WRITE_CONFIGURATION -eq 1 ]]; then
             --output-file-path "$CONFIGURATION_FILE_PATH"
 
     chown "$RUN_AS_USER:$RUN_AS_GROUP" "$CONFIGURATION_FILE_PATH"
-    echo "[INFO] Writing configuarion ... done"
+    echo "[INFO] Writing configuration ... done"
 fi
 
 # Write the ALSA configuration file needed for having
