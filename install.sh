@@ -53,6 +53,9 @@ SERVICE_SYSTEMD_UNIT_FILE_PATH="/lib/systemd/system/$SERVICE_SYSTEMD_UNIT_FILE_N
 
 SUDOERS_FILE_PATH="/etc/sudoers.d/999_$SERVICE_NAME"
 
+# APT packages installed unless --no-install-apt-dependencies is specified
+APT_DEPENDENCIES=("liblgpio-dev" "moc" "python3-pip" "python3-venv" "swig")
+
 # Supplementary groups of the user to run the service as,
 # if it does not exist and it is created by this script;
 # groups not existing on the host are skipped
@@ -60,6 +63,7 @@ RUN_AS_USER_SUPPLEMENTARY_GROUPS=("audio" "gpio" "spi")
 
 # Script logic starts here
 ALSA_CARD_NUMBER="$DEFAULT_ALSA_CARD_NUMBER"
+INSTALL_APT_DEPENDENCIES=1
 INSTALL_SUDOERS=1
 INSTALL_SYSTEMD=1
 INSTALL_VENV=1
@@ -88,6 +92,10 @@ while [[ $# -gt 0 ]]; do
         --library-directory-path)
             LIBRARY_DIRECTORY_PATH="$2"
             shift 2
+            ;;
+        --no-install-apt-dependencies)
+            INSTALL_APT_DEPENDENCIES=0
+            shift
             ;;
         --no-install-sudoers)
             INSTALL_SUDOERS=0
@@ -141,6 +149,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --alsa-card-number NUMBER             Use the ALSA card NUMBER for the software volume control (default: '$DEFAULT_ALSA_CARD_NUMBER')"
             echo "  --display-orientation [0|90|180|270]  Configure the specified display orientation (default: '$DEFAULT_DISPLAY_ORIENTATION')"
             echo "  --library-directory-path PATH         Configure the specified PATH as the root directory for the library (default: '$DEFAULT_LIBRARY_DIRECTORY_PATH')"
+            echo "  --no-install-apt-dependencies         Do not install the required APT packages (${APT_DEPENDENCIES[*]})"
             echo "  --no-install-sudoers                  Do not install the sudoers file"
             echo "  --no-install-systemd                  Do not install the systemd service"
             echo "  --no-install-venv                     Do not install the virtual environment"
@@ -242,6 +251,14 @@ if [[ $UNINSTALL -eq 1 ]]; then
         echo "[INFO] Option --uninstall specified: exit without installing service $SERVICE_NAME"
         exit 0
     fi
+fi
+
+# Install the APT dependencies
+if [[ $INSTALL_APT_DEPENDENCIES -eq 1 ]]; then
+    echo "[INFO] Installing APT dependencies (${APT_DEPENDENCIES[*]}) ..."
+    apt update
+    apt install -qq -y --no-install-recommends "${APT_DEPENDENCIES[@]}"
+    echo "[INFO] Installing APT dependencies (${APT_DEPENDENCIES[*]}) ... done"
 fi
 
 # Create the user of the service, if it does not exist

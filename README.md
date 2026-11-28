@@ -64,6 +64,10 @@ This requires privilege elevation, for instance with `sudo`:
 # install the service with the default options
 sudo bash install.sh
 
+# do not install the required APT packages
+# (liblgpio-dev, moc, python3-pip, python3-venv, and swig)
+sudo bash install.sh --no-install-apt-dependencies
+
 # install the service, with some custom options set
 # useful on a Raspberry Pi Zero 2 with DietPi OS
 sudo bash install.sh --display-orientation 180 --library-directory-path /music --run-as-group audio --run-as-user dietpi
