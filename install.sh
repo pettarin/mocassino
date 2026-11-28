@@ -54,7 +54,7 @@ SERVICE_SYSTEMD_UNIT_FILE_PATH="/lib/systemd/system/$SERVICE_SYSTEMD_UNIT_FILE_N
 SUDOERS_FILE_PATH="/etc/sudoers.d/999_$SERVICE_NAME"
 
 # APT packages installed unless --no-install-apt-dependencies is specified
-APT_DEPENDENCIES=("liblgpio-dev" "moc" "python3-pip" "python3-venv" "swig")
+APT_DEPENDENCIES=("build-essential" "liblgpio-dev" "moc" "python3-dev" "python3-pip" "python3-venv" "swig")
 
 # Supplementary groups of the user to run the service as,
 # if it does not exist and it is created by this script;
