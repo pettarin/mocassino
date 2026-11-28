@@ -405,7 +405,7 @@ if [[ $INSTALL_SYSTEMD -eq 1 ]]; then
 # This file is part of the mocassino project
 
 [Unit]
-Description=Lightweight audio player based on MOC for Raspberry Pi Zero 2 devices with Pimoroni Pirate Audio hats
+Description=Lightweight audio player based on MOC for Raspberry Pi devices with Pimoroni Pirate Audio hats
 Documentation=https://github.com/pettarin/mocassino
 After=sound.target
 
