@@ -20,6 +20,8 @@ All notable changes to this project will be documented in this file.
   unless `--no-install-apt-dependencies` is specified
 - The installer script installs `/etc/sudoers.d/999_mocassino`,
   unless `--no-install-sudoers` is specified, and removes it when uninstalling
+- The systemd service plays one second of silence before starting,
+  to create the `Master` software volume control on a new device
 
 ### Changed
 

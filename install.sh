@@ -54,7 +54,7 @@ SERVICE_SYSTEMD_UNIT_FILE_PATH="/lib/systemd/system/$SERVICE_SYSTEMD_UNIT_FILE_N
 SUDOERS_FILE_PATH="/etc/sudoers.d/999_$SERVICE_NAME"
 
 # APT packages installed unless --no-install-apt-dependencies is specified
-APT_DEPENDENCIES=("build-essential" "liblgpio-dev" "moc" "python3-dev" "python3-pip" "python3-venv" "swig")
+APT_DEPENDENCIES=("alsa-utils" "build-essential" "liblgpio-dev" "moc" "python3-dev" "python3-pip" "python3-venv" "swig")
 
 # Supplementary groups of the user to run the service as,
 # if it does not exist and it is created by this script;
@@ -405,20 +405,26 @@ After=sound.target
 
 [Service]
 Type=simple
-# assume mocassino is installed in $VENV_DIRECTORY_PATH,
-# and $RUN_DIRECTORY_PATH exists, acting as the working directory
+
 User=$RUN_AS_USER
 Group=$RUN_AS_GROUP
+
 Environment=LG_WD=$RUN_DIRECTORY_PATH
 Environment=HOME=$RUN_DIRECTORY_PATH
 Environment=XDG_CONFIG_HOME=$XDG_CONFIG_DIRECTORY_PATH
 WorkingDirectory=$RUN_DIRECTORY_PATH
 ReadWritePaths=$RUN_DIRECTORY_PATH
+
+# play one second of silence to create the software volume control;
+# the leading '-' lets the service start even if this command fails
+ExecStartPre=-/usr/bin/aplay -D default -f cd -d 1 /dev/zero
+
+# execute mocassino
 ExecStart=$EXECUTABLE_FILE_PATH $RUN_ARGUMENTS
 Restart=on-failure
 RestartSec=5
 
-# Security hardening
+# security hardening
 ProtectHome=yes
 ProtectSystem=strict
 PrivateTmp=yes

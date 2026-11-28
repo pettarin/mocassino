@@ -7,20 +7,26 @@ After=sound.target
 
 [Service]
 Type=simple
-# assume mocassino is installed in /opt/mocassino/venv,
-# and /opt/mocassino/run exists, acting as the working directory
+
 User=mocassino
 Group=audio
+
 Environment=LG_WD=/opt/mocassino/run
 Environment=HOME=/opt/mocassino/run
 Environment=XDG_CONFIG_HOME=/opt/mocassino/run/.config
 WorkingDirectory=/opt/mocassino/run
 ReadWritePaths=/opt/mocassino/run
+
+# play one second of silence to create the software volume control;
+# the leading '-' lets the service start even if this command fails
+ExecStartPre=-/usr/bin/aplay -D default -f cd -d 1 /dev/zero
+
+# execute mocassino
 ExecStart=/opt/mocassino/venv/bin/mocassino run --foreground
 Restart=on-failure
 RestartSec=5
 
-# Security hardening
+# security hardening
 ProtectHome=yes
 ProtectSystem=strict
 PrivateTmp=yes

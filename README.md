@@ -65,7 +65,7 @@ This requires privilege elevation, for instance with `sudo`:
 sudo bash install.sh
 
 # do not install the required APT packages
-# (build-essential, liblgpio-dev, moc, python3-dev, python3-pip, python3-venv, and swig)
+# (alsa-utils, build-essential, liblgpio-dev, moc, python3-dev, python3-pip, python3-venv, and swig)
 sudo bash install.sh --no-install-apt-dependencies
 
 # install the service, with some custom options set
