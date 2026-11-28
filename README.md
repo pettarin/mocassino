@@ -58,18 +58,15 @@ bash install.sh --help
 ```
 
 Then install the service, adding the relevant options as needed.
-This requires privilege elevation, for instance with `sudo`:
+The following commands require privilege elevation, for instance with `sudo`:
 
 ```bash
-# install the service with the default options
+# install the service with the default options,
+# which should be fine for most users
 sudo bash install.sh
 
-# do not install the required APT packages
-# (alsa-utils, build-essential, liblgpio-dev, moc, python3-dev, python3-pip, python3-venv, and swig)
-sudo bash install.sh --no-install-apt-dependencies
-
 # install the service, with some custom options set
-# useful on a Raspberry Pi Zero 2 with DietPi OS
+# (this examples is useful on a Raspberry Pi Zero 2 with DietPi OS)
 sudo bash install.sh --display-orientation 180 --library-directory-path /music --run-as-group audio --run-as-user dietpi
 ```
 
@@ -81,9 +78,10 @@ The installation script also installs `/etc/sudoers.d/999_mocassino`,
 allowing that user to reboot or shut down the host
 and to restart the service without being prompted for a password.
 
-The installation script starts the service,
-you should be seeing its interface drawn
-on the display of the hat.
+The last steps of the installation script
+start the service and then prints its status.
+If successful, you should see the interface drawn
+on the display of the hat (see screenshots below).
 
 To uninstall the service and remove all files created by it:
 

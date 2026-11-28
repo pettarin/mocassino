@@ -9,24 +9,23 @@ All notable changes to this project will be documented in this file.
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [0.0.8] - To be released
+## [0.0.8] - 2026-11-28
 
 ### Added
 
-- The installer script creates the user to run the service as,
-  if it does not exist, adding it to the `audio`, `gpio`, and `spi` groups,
-  and removes it when uninstalling with `--uninstall-user`
-- The installer script installs the required APT packages,
-  unless `--no-install-apt-dependencies` is specified
-- The installer script installs `/etc/sudoers.d/999_mocassino`,
-  unless `--no-install-sudoers` is specified, and removes it when uninstalling
-- The systemd service plays one second of silence before starting,
-  to create the `Master` software volume control on a new device
+- Options `--no-install-apt-dependencies` and `--no-install-sudoers`
+  to the install script, to bypass the newly added actions of installing
+  `apt` dependencies and of adding a `sudoers` file
+- Option `--uninstall-user` to the install script,
+  to force removing the user added by the script itself when uninstalling
+- The `ExecStartPre` command to play some silence before starting the service,
+  to ensure the `Master` software volume control is present
 
 ### Changed
 
 - The installer script runs the service as the `mocassino` user by default,
   instead of `pi`
+
 
 ## [0.0.7] - 2026-11-27
 
