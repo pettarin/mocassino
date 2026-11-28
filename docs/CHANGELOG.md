@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
   from when the service receives the `SIGTTIN` signal
   until it receives the `SIGTTOU` signal
 - The `screenshot` section of the configuration file, with the settings
+  `screenshot.minimum_delay`, defaulting to `1.0`,
   `screenshot.on_main_loop`, defaulting to `false`,
   `screenshot.on_signal`, defaulting to `true`,
   `screenshot.output_directory_path`, defaulting to `~/.screenshots`,

@@ -1041,6 +1041,120 @@ class TestScreenshots:
         assert self.names(directory) == ["20261128090507.000001.mocassino.png"]
 
 
+class TestScreenshotMinimumDelay:
+    """Tests for the minimum delay between the screenshots of the App class"""
+
+    @pytest.fixture
+    def directory(self, tmp_path):
+        return tmp_path / "screenshots"
+
+    @pytest.fixture
+    def now(self):
+        """The time of the clock of the application, in seconds, which the tests move forward."""
+        return [1000.0]
+
+    @pytest.fixture
+    def app(self, mocker, tmp_path, state, moc, display, button_source, directory, now):
+        """An application waiting 5 seconds between the screenshots, named after its clock."""
+        system = mocker.create_autospec(System, instance=True)
+        controller = Controller(state, moc, Library(tmp_path), system, DEFAULT_BUTTON_MAP)
+        return App(
+            state,
+            controller,
+            moc,
+            Renderer(),
+            display,
+            button_source,
+            clock=lambda: now[0],
+            screenshot_minimum_delay=5.0,
+            screenshot_output_directory_path=directory,
+            now=lambda: datetime(2026, 11, 28, 9, 0, int(now[0] - 1000)),
+        )
+
+    @staticmethod
+    def names(directory):
+        return sorted(path.name for path in directory.iterdir())
+
+    def test_series_skips_the_steps_within_the_delay(self, app, directory, now, caplog):
+        app.start_screenshots()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            for _ in range(12):
+                app.step()
+                now[0] += 1
+            app.stop_screenshots()
+            app.step()
+        assert self.names(directory) == [
+            "20261128090000.000001.mocassino.png",
+            "20261128090005.000002.mocassino.png",
+            "20261128090010.000003.mocassino.png",
+        ]
+        assert [record.getMessage() for record in caplog.records] == [
+            "Started saving a screenshot at each step",
+            "Stopped saving a screenshot at each step: 3 saved",
+        ]
+
+    def test_series_can_be_stopped_within_the_delay(self, app, directory, now, caplog):
+        app.start_screenshots()
+        app.step()
+        now[0] += 1
+        app.stop_screenshots()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.step()
+        assert caplog.messages == ["Stopped saving a screenshot at each step: 1 saved"]
+        now[0] += 10
+        app.step()
+        assert self.names(directory) == ["20261128090000.000001.mocassino.png"]
+
+    def test_single_screenshot_waits_for_the_delay(self, app, directory, now):
+        app.screenshot()
+        app.step()
+        assert self.names(directory) == ["20261128090000.mocassino.png"]
+        now[0] += 1
+        app.screenshot()
+        app.step()
+        now[0] += 3
+        app.step()
+        assert self.names(directory) == ["20261128090000.mocassino.png"]
+        now[0] += 1
+        app.step()
+        app.step()
+        assert self.names(directory) == [
+            "20261128090000.mocassino.png",
+            "20261128090005.mocassino.png",
+        ]
+
+    def test_single_screenshot_goes_before_the_series(self, app, directory, now):
+        app.start_screenshots()
+        app.step()
+        now[0] += 5
+        app.screenshot()
+        app.step()
+        now[0] += 5
+        app.step()
+        assert self.names(directory) == [
+            "20261128090000.000001.mocassino.png",
+            "20261128090005.mocassino.png",
+            "20261128090010.000002.mocassino.png",
+        ]
+
+    def test_delay_counts_from_a_screenshot_that_could_not_be_saved(
+        self, app, directory, now, caplog
+    ):
+        directory.write_text("not a directory", encoding="utf-8")
+        app.screenshot()
+        with caplog.at_level(logging.ERROR, logger="mocassino.app"):
+            app.step()
+            directory.unlink()
+            now[0] += 4
+            app.screenshot()
+            app.step()
+        assert len(caplog.records) == 1
+        assert not directory.exists()
+        now[0] += 1
+        app.step()
+        assert self.names(directory) == ["20261128090005.mocassino.png"]
+
+
 class TestBuildApp:
     """Tests for the build_app function"""
 
@@ -2153,7 +2267,8 @@ class TestBuildApp:
         mocker.patch("mocassino.model.moc.subprocess.run", side_effect=FileNotFoundError)
         configuration = self.configuration("none", "none")
         configuration = replace(
-            configuration, screenshot=replace(configuration.screenshot, on_main_loop=True)
+            configuration,
+            screenshot=replace(configuration.screenshot, minimum_delay=0.0, on_main_loop=True),
         )
         app = build_app(configuration)
         app.step()
@@ -2163,6 +2278,14 @@ class TestBuildApp:
         app.stop_screenshots()
         app.step()
         assert len(list((tmp_path / ".screenshots").iterdir())) == 2
+
+    def test_screenshots_minimum_delay(self):
+        configuration = self.configuration("none", "none")
+        assert build_app(configuration)._screenshot_minimum_delay == 1.0
+        configuration = replace(
+            configuration, screenshot=replace(configuration.screenshot, minimum_delay=5.0)
+        )
+        assert build_app(configuration)._screenshot_minimum_delay == 5.0
 
     def test_screenshots_directory(self, tmp_path):
         app = build_app(self.configuration("none", "none"))

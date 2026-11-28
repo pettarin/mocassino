@@ -87,6 +87,7 @@ class TestConfiguration:
             ),
         )
         assert configuration.screenshot == ScreenshotConfiguration(
+            minimum_delay=1.0,
             on_main_loop=False,
             on_signal=True,
             output_directory_path=home / ".screenshots",
@@ -148,6 +149,7 @@ class TestConfiguration:
                 },
             },
             "screenshot": {
+                "minimum_delay": 1.0,
                 "on_main_loop": False,
                 "on_signal": True,
                 "output_directory_path": str(home / ".screenshots"),
@@ -236,6 +238,7 @@ class TestLoadConfiguration:
             "  save_state:\n"
             "    on_refresh: true\n"
             "screenshot:\n"
+            "  minimum_delay: 5\n"
             "  on_main_loop: true\n"
             "  on_signal: false\n"
             "  output_directory_path: ~/shots\n"
@@ -264,6 +267,7 @@ class TestLoadConfiguration:
                 save_state=SaveStateConfiguration(on_refresh=True),
             ),
             screenshot=ScreenshotConfiguration(
+                minimum_delay=5.0,
                 on_main_loop=True,
                 on_signal=False,
                 output_directory_path=tmp_path / "shots",
@@ -329,6 +333,9 @@ class TestLoadConfiguration:
             ("run", "refresh_delay", 0.1),
             ("run", "refresh_delay", 3),
             ("run", "refresh_delay", "0.5"),
+            ("screenshot", "minimum_delay", -1),
+            ("screenshot", "minimum_delay", "1"),
+            ("screenshot", "minimum_delay", True),
             ("screenshot", "on_main_loop", "yes"),
             ("screenshot", "on_main_loop", 1),
             ("screenshot", "on_signal", "no"),
@@ -443,6 +450,11 @@ class TestLoadConfiguration:
         assert load_configuration(path).screenshot.signals == ScreenshotSignalsConfiguration(
             single=single, start=start, stop=stop
         )
+
+    @pytest.mark.parametrize("delay", [0, 0.25, 1, 5, 3600])
+    def test_screenshot_minimum_delays(self, tmp_path, delay):
+        path = write_yaml(tmp_path, f"screenshot:\n  minimum_delay: {delay}\n")
+        assert load_configuration(path).screenshot.minimum_delay == delay
 
     def test_screenshot_signals_one_only(self, tmp_path):
         path = write_yaml(tmp_path, "screenshot:\n  signals:\n    single: USR2\n")

@@ -91,6 +91,8 @@ DEFAULT_RUN_SAVE_STATE_ON_STARTUP: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE: bool = True
 DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE: bool = True
+# How long, in seconds, the service waits, at least, between a screenshot and the next one
+DEFAULT_SCREENSHOT_MINIMUM_DELAY: float = 1.0
 # Whether the service saves a screenshot at each step of the main loop, from when it starts
 DEFAULT_SCREENSHOT_ON_MAIN_LOOP: bool = False
 # Whether the signals asking the service for screenshots are obeyed

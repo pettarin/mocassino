@@ -63,6 +63,7 @@ from mocassino.defaults import (
     DEFAULT_RUN_SAVE_STATE_ON_STATE_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_TRACK_CHANGE,
     DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE,
+    DEFAULT_SCREENSHOT_MINIMUM_DELAY,
     DEFAULT_SCREENSHOT_ON_MAIN_LOOP,
     DEFAULT_SCREENSHOT_ON_SIGNAL,
     DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH,
@@ -223,6 +224,8 @@ class ScreenshotSignalsConfiguration:
 class ScreenshotConfiguration:
     """The settings of the screenshots of the display.
 
+    The minimum delay is how long, in seconds, the service waits, at least, between
+    a screenshot and the next one; 0, for not waiting at all.
     On main loop tells whether the service saves a screenshot at each step of its main loop
     from when it starts, as if it had received the start signal.
     On signal tells whether the signals asking for screenshots are obeyed:
@@ -231,6 +234,7 @@ class ScreenshotConfiguration:
     settings are made.
     """
 
+    minimum_delay: float = DEFAULT_SCREENSHOT_MINIMUM_DELAY
     on_main_loop: bool = DEFAULT_SCREENSHOT_ON_MAIN_LOOP
     on_signal: bool = DEFAULT_SCREENSHOT_ON_SIGNAL
     output_directory_path: Path = field(
@@ -324,6 +328,7 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             "save_state": _to_save_state,
         },
         "screenshot": {
+            "minimum_delay": _to_float,
             "on_main_loop": _to_bool,
             "on_signal": _to_bool,
             "output_directory_path": _to_path,
@@ -431,6 +436,10 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
         "run.refresh_delay": (
             configuration.run.refresh_delay,
             configuration.run.refresh_delay in REFRESH_DELAY_CHOICES,
+        ),
+        "screenshot.minimum_delay": (
+            configuration.screenshot.minimum_delay,
+            configuration.screenshot.minimum_delay >= 0,
         ),
         "screenshot.signals.single": (
             configuration.screenshot.signals.single,

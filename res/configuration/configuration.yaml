@@ -56,6 +56,7 @@ run:
     on_track_change: true
     on_volume_change: true
 screenshot:
+  minimum_delay: 1.0
   on_main_loop: false
   on_signal: true
   output_directory_path: /opt/mocassino/run/.screenshots

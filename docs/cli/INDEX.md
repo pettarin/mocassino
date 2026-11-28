@@ -115,7 +115,8 @@ $ killall -USR1 mocassino
 $ sudo killall -USR1 mocassino
 ```
 
-The screenshot is saved within the refresh delay (`run.refresh_delay`)
+The screenshot is saved within the refresh delay (`run.refresh_delay`),
+or once `screenshot.minimum_delay` seconds have passed since the screenshot before it,
 as a PNG file of 240 x 240 pixels, named after the current date and time,
 in the directory set by `screenshot.output_directory_path`
 (e.g., `~/.screenshots/20261128090507.mocassino.png`).
@@ -127,6 +128,7 @@ showing what the display would show.
 
 To save a screenshot at each step of the main loop of the service
 (i.e., at every refresh, and whenever a button is pressed),
+but for the steps within `screenshot.minimum_delay` seconds from the last screenshot,
 send it the `SIGTTIN` signal (or the one set by `screenshot.signals.start`);
 to stop, send it the `SIGTTOU` signal (or the one set by `screenshot.signals.stop`):
 
@@ -137,8 +139,10 @@ $ sudo killall -TTOU mocassino
 ```
 
 These screenshots are also numbered, from 1, in the order they are saved,
-as several of them are saved in the same second
+as several of them can be saved in the same second
 (e.g., `~/.screenshots/20261128090507.000001.mocassino.png`).
+For example, with `screenshot.minimum_delay` set to `5`,
+a screenshot is saved about every 5 seconds.
 The log says when the service starts and stops saving them, and how many it saved;
 the path of each file is only logged with `-v / --verbose`.
 If one of them cannot be saved, the service stops saving them.
@@ -150,7 +154,7 @@ To make the service do nothing when it receives these signals,
 set `screenshot.on_signal` to `false`.
 
 > [!WARNING]
-> With the default refresh delay, about two screenshots are saved every second,
+> With the default settings, about one screenshot is saved every second,
 > until the service is told to stop, or it is stopped: mind the free space on the disk.
 
 > [!WARNING]
@@ -351,6 +355,7 @@ run:
     on_track_change: true
     on_volume_change: true
 screenshot:
+  minimum_delay: 1.0
   on_main_loop: false
   on_signal: true
   output_directory_path: /home/pi/.screenshots
@@ -449,6 +454,7 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `run.save_state.on_state_change` | `true` | Whether the state is saved to the state file when the playback is paused, resumed, or stopped; it can be changed from the `Settings` menu |
 | `run.save_state.on_track_change` | `true` | Whether the state is saved to the state file when the track changes; it can be changed from the `Settings` menu |
 | `run.save_state.on_volume_change` | `true` | Whether the state is saved to the state file when the volume changes; it can be changed from the `Settings` menu |
+| `screenshot.minimum_delay` | `1.0` | How long, in seconds, the running service waits, at least, between a screenshot and the next one: `0` (no wait) or more; within it, a single screenshot asked for is saved as soon as the wait is over, and the screenshots saved at each step skip the step |
 | `screenshot.on_main_loop` | `false` | Whether the service saves a screenshot at each step of its main loop from when it starts, as if it had received the `screenshot.signals.start` signal; the `screenshot.signals.stop` signal stops it, if `screenshot.on_signal` is `true` |
 | `screenshot.on_signal` | `true` | Whether the running service saves screenshots when it receives the `screenshot.signals`; if `false`, it does nothing when it receives them |
 | `screenshot.output_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |

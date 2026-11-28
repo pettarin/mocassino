@@ -101,6 +101,7 @@ class App:
         simulator: TkSimulator | None = None,
         state_file: StateFile | None = None,
         clock: Callable[[], float] = time.monotonic,
+        screenshot_minimum_delay: float = 0.0,
         screenshot_output_directory_path: Path | None = None,
         now: Callable[[], datetime] = datetime.now,
     ) -> None:
@@ -109,6 +110,8 @@ class App:
         :param simulator: the simulator used as display or button source, if any
         :param state_file: the file where the state is saved, if any
         :param clock: the clock timing the display timeout, in seconds
+        :param screenshot_minimum_delay: how long, in seconds on the clock, a screenshot
+                                         has to wait, at least, after the one before it
         :param screenshot_output_directory_path: the directory where the screenshots are saved,
                                                  if any
         :param now: the clock telling the date and time the screenshots are named after
@@ -126,6 +129,8 @@ class App:
         self._last_frame: bytes | None = None
         # When a button was last pressed (or the application started), on the clock
         self._last_press = clock()
+        # When a screenshot was last taken, on the clock; None, if none has been yet
+        self._last_screenshot: float | None = None
         self._moc = moc
         self._now = now
         # What the playlist of the state has been built from (see _update_playlist)
@@ -133,6 +138,7 @@ class App:
         self._renderer = renderer
         # Set when a screenshot is asked for; it is taken by the main loop, at its next step
         self._screenshot = threading.Event()
+        self._screenshot_minimum_delay = screenshot_minimum_delay
         self._screenshot_output_directory_path = screenshot_output_directory_path
         # Set while a screenshot is asked for at each step of the main loop
         self._screenshots = threading.Event()
@@ -222,8 +228,12 @@ class App:
         A series starts and ends at the step following the request (see start_screenshots
         and stop_screenshots); it also ends when one of its screenshots cannot be saved,
         so that the same error is not logged at each step.
+
+        A screenshot is only saved once the minimum delay has passed since the one before it,
+        whether single or of a series: until then, the single one asked for is kept waiting,
+        and the series skips the step. The single one goes first.
         """
-        if self._screenshot.is_set():
+        if self._screenshot.is_set() and self._screenshot_is_due():
             self._screenshot.clear()
             self._take_screenshot()
         asked = self._screenshots.is_set()
@@ -231,6 +241,8 @@ class App:
             LOGGER.info("Started saving a screenshot at each step")
             self._screenshots_saved = 0
         if self._screenshots_saved is None:
+            return
+        if asked and not self._screenshot_is_due():
             return
         if asked and self._take_screenshot(self._screenshots_saved + 1):
             self._screenshots_saved += 1
@@ -279,6 +291,13 @@ class App:
         ):
             self._save_state()
 
+    def _screenshot_is_due(self) -> bool:
+        """Tell whether the minimum delay has passed since the last screenshot, if any."""
+        return (
+            self._last_screenshot is None
+            or self._clock() - self._last_screenshot >= self._screenshot_minimum_delay
+        )
+
     def _signature(self) -> tuple[str, MocState, int]:
         """Return what, when it changes, can make the state be saved.
 
@@ -294,11 +313,13 @@ class App:
         of the display, and even if the display has been turned off by the timeout.
         The directory of the screenshots is created, if needed.
         An error is logged, not raised, so that the main loop goes on.
+        The minimum delay before the next screenshot counts from here, saved or not.
 
         :param number: the number of the screenshot in its series, which is then
                        in the name of the file too; None, for a single screenshot
         :return: whether the screenshot has been saved
         """
+        self._last_screenshot = self._clock()
         directory_path = self._screenshot_output_directory_path
         if directory_path is None:
             LOGGER.warning("Cannot save the screenshot: there is no directory to save it to")
@@ -709,6 +730,7 @@ def build_app(
         button_source=_build_button_source(configuration, simulator),
         simulator=simulator,
         state_file=state_file,
+        screenshot_minimum_delay=configuration.screenshot.minimum_delay,
         screenshot_output_directory_path=configuration.screenshot.output_directory_path,
     )
     if configuration.screenshot.on_main_loop:
