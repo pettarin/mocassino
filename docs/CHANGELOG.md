@@ -9,27 +9,16 @@ All notable changes to this project will be documented in this file.
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [0.0.9] - To be released
+## [0.0.9] - 2026-11-28
 
 ### Added
 
-- Saving a screenshot of the display to a PNG file
-  when the service receives the `SIGUSR1` signal (e.g., `killall -USR1 mocassino`)
-- Saving a screenshot of the display at each step of the main loop,
-  from when the service receives the `SIGTTIN` signal
-  until it receives the `SIGTTOU` signal
-- The `screenshot` section of the configuration file, with the settings
-  `screenshot.minimum_delay`, defaulting to `1.0`,
-  `screenshot.on_main_loop`, defaulting to `false`,
-  `screenshot.on_signal`, defaulting to `true`,
-  `screenshot.output_directory_path`, defaulting to `~/.screenshots`,
-  and `screenshot.signals.single`, `screenshot.signals.start`,
-  and `screenshot.signals.stop`, defaulting to `USR1`, `TTIN`, and `TTOU`
+- Section `screenshot` in the configuration file,
+  and the corresponding logic to save screenshots of the display to file
 
 ### Changed
 
-- The process of the running service is named `mocassino`,
-  instead of after the Python interpreter
+- The name of the running service is `mocassino`
 
 
 ## [0.0.8] - 2026-11-28
