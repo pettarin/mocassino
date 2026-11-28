@@ -117,7 +117,7 @@ $ sudo killall -USR1 mocassino
 The screenshot is saved within the refresh delay (`run.refresh_delay`)
 as a PNG file of 240 x 240 pixels, named after the current date and time,
 in the directory set by `display.screenshots_directory_path`
-(e.g., `~/.screenshots/20261128090507.png`).
+(e.g., `~/.screenshots/20261128090507.mocassino.png`).
 The path of the file is written to the log.
 
 The screenshot is always upright, whatever the `display.orientation`,

@@ -836,7 +836,7 @@ class TestScreenshot:
         assert not directory.exists()
         with caplog.at_level(logging.INFO, logger="mocassino.app"):
             app.step()
-        path = directory / "20261128090507.png"
+        path = directory / "20261128090507.mocassino.png"
         assert list(directory.iterdir()) == [path]
         with Image.open(path) as image:
             assert image.format == "PNG"
@@ -862,7 +862,7 @@ class TestScreenshot:
         app.screenshot()
         app.step()
         shown = display.show.call_args.args[0]
-        with Image.open(directory / "20261128090507.png") as image:
+        with Image.open(directory / "20261128090507.mocassino.png") as image:
             assert image.tobytes() != shown.tobytes()
             assert image.rotate(180).tobytes() == shown.tobytes()
 
@@ -873,7 +873,7 @@ class TestScreenshot:
         display.turn_off.assert_called_once_with()
         app.screenshot()
         app.step()
-        assert (directory / "20261128090507.png").is_file()
+        assert (directory / "20261128090507.mocassino.png").is_file()
         display.turn_on.assert_not_called()
         assert display.show.call_count == 1
 
@@ -882,7 +882,8 @@ class TestScreenshot:
         app.screenshot()
         with caplog.at_level(logging.ERROR, logger="mocassino.app"):
             app.step()
-        assert f"Cannot save the screenshot to '{directory / '20261128090507.png'}'" in caplog.text
+        path = directory / "20261128090507.mocassino.png"
+        assert f"Cannot save the screenshot to '{path}'" in caplog.text
         caplog.clear()
         with caplog.at_level(logging.ERROR, logger="mocassino.app"):
             app.step()

@@ -62,8 +62,8 @@ from mocassino.view.display.st7789 import St7789Display
 from mocassino.view.renderer import Renderer
 
 LOGGER: logging.Logger = logging.getLogger(__name__)
-# The name of the file of a screenshot, without its extension, from when it is taken
-SCREENSHOT_FILE_NAME_FORMAT: str = "%Y%m%d%H%M%S"
+# The name of the file of a screenshot, from when it is taken
+SCREENSHOT_FILE_NAME_FORMAT: str = "%Y%m%d%H%M%S.mocassino.png"
 # The playback state each startup state setting asks for; none, for the one using what was saved
 STARTUP_STATES: dict[StartupState, MocState] = {
     StartupState.PAUSE: MocState.PAUSE,
@@ -267,8 +267,7 @@ class App:
         if directory_path is None:
             LOGGER.warning("Cannot save the screenshot: there is no directory to save it to")
             return
-        name = self._now().strftime(SCREENSHOT_FILE_NAME_FORMAT)
-        path = directory_path / f"{name}.png"
+        path = directory_path / self._now().strftime(SCREENSHOT_FILE_NAME_FORMAT)
         try:
             directory_path.mkdir(parents=True, exist_ok=True)
             self._renderer.render(self._state, rotated=False).save(path, format="PNG")
