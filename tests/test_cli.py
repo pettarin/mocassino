@@ -851,7 +851,14 @@ class TestRunCommand:
         result = runner.invoke(main, arguments)
         assert result.exit_code == 0
         handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
-        assert set(handlers) == {signal.SIGINT, signal.SIGTERM, signal.SIGUSR1}
+        assert set(handlers) == {
+            signal.SIGINT,
+            signal.SIGTERM,
+            signal.SIGTTIN,
+            signal.SIGTTOU,
+            signal.SIGUSR1,
+            signal.SIGUSR2,
+        }
         app.stop.assert_not_called()
         handlers[signal.SIGTERM](signal.SIGTERM, None)
         app.stop.assert_called_once_with()
@@ -865,6 +872,36 @@ class TestRunCommand:
         handlers[signal.SIGUSR1](signal.SIGUSR1, None)
         app.screenshot.assert_called_once_with()
         app.stop.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("TTIN", signal.SIGTTIN),
+            ("TTOU", signal.SIGTTOU),
+            ("USR1", signal.SIGUSR1),
+            ("USR2", signal.SIGUSR2),
+        ],
+    )
+    def test_signal_saving_a_screenshot_is_the_configured_one(
+        self, runner, app, daemonize, set_signal, tmp_path, caplog, name, expected
+    ):
+        path = tmp_path / "custom.yaml"
+        path.write_text(f"screenshot:\n  signal_single: {name}\n", encoding="utf-8")
+        with caplog.at_level(logging.INFO, logger="mocassino.cli"):
+            result = runner.invoke(main, ["-c", str(path), "-l", str(tmp_path), "run"])
+        assert result.exit_code == 0
+        handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
+        choices = {signal.SIGTTIN, signal.SIGTTOU, signal.SIGUSR1, signal.SIGUSR2}
+        others = choices - {expected}
+        assert set(handlers) == {signal.SIGINT, signal.SIGTERM, expected, *others}
+        for other in others:
+            handlers[other](other, None)
+        app.screenshot.assert_not_called()
+        app.stop.assert_not_called()
+        handlers[expected](expected, None)
+        app.screenshot.assert_called_once_with()
+        app.stop.assert_not_called()
+        assert f"send SIG{name} to save a screenshot" in caplog.text
 
     def test_process_is_named_after_the_service(
         self, runner, mocker, app, arguments, daemonize, set_process_name

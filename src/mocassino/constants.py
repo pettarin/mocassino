@@ -122,6 +122,18 @@ class RunMode(StrEnum):
     FOREGROUND = "foreground"
 
 
+class ScreenshotSignal(StrEnum):
+    """The signal asking the service for a screenshot, named as by kill (i.e., without "SIG").
+
+    The signals stopping the service (INT and TERM) are not among them.
+    """
+
+    TTIN = "TTIN"
+    TTOU = "TTOU"
+    USR1 = "USR1"
+    USR2 = "USR2"
+
+
 class StartupPlaylist(StrEnum):
     """What the service does about the playlist when it starts."""
 

@@ -86,7 +86,7 @@ class TestConfiguration:
             ),
         )
         assert configuration.screenshot == ScreenshotConfiguration(
-            output_directory_path=home / ".screenshots"
+            output_directory_path=home / ".screenshots", signal_single="USR1"
         )
         assert configuration.startup == StartupConfiguration(
             playlist="use_saved", state="use_saved", volume="use_saved"
@@ -143,7 +143,10 @@ class TestConfiguration:
                     "on_volume_change": True,
                 },
             },
-            "screenshot": {"output_directory_path": str(home / ".screenshots")},
+            "screenshot": {
+                "output_directory_path": str(home / ".screenshots"),
+                "signal_single": "USR1",
+            },
             "startup": {
                 "playlist": "use_saved",
                 "state": "use_saved",
@@ -228,6 +231,7 @@ class TestLoadConfiguration:
             "    on_refresh: true\n"
             "screenshot:\n"
             "  output_directory_path: ~/shots\n"
+            "  signal_single: USR2\n"
             "startup:\n"
             "  volume: use_default\n"
             "system:\n"
@@ -250,7 +254,9 @@ class TestLoadConfiguration:
                 refresh_delay=0.25,
                 save_state=SaveStateConfiguration(on_refresh=True),
             ),
-            screenshot=ScreenshotConfiguration(output_directory_path=tmp_path / "shots"),
+            screenshot=ScreenshotConfiguration(
+                output_directory_path=tmp_path / "shots", signal_single="USR2"
+            ),
             startup=StartupConfiguration(volume="use_default"),
             system=SystemConfiguration(
                 mocp_file_path="/usr/bin/mocp",
@@ -312,6 +318,13 @@ class TestLoadConfiguration:
             ("run", "refresh_delay", 3),
             ("run", "refresh_delay", "0.5"),
             ("screenshot", "output_directory_path", 5),
+            ("screenshot", "signal_single", "HUP"),
+            ("screenshot", "signal_single", "INT"),
+            ("screenshot", "signal_single", "KILL"),
+            ("screenshot", "signal_single", "SIGUSR1"),
+            ("screenshot", "signal_single", "TERM"),
+            ("screenshot", "signal_single", "usr1"),
+            ("screenshot", "signal_single", 10),
             ("startup", "playlist", "shuffle"),
             ("startup", "playlist", "saved"),
             ("startup", "playlist", "Use saved"),
@@ -407,6 +420,11 @@ class TestLoadConfiguration:
         path = write_yaml(tmp_path, content)
         with pytest.raises(ConfigurationError, match=f"Unknown configuration keys: {key}$"):
             load_configuration(path)
+
+    @pytest.mark.parametrize("name", ["TTIN", "TTOU", "USR1", "USR2"])
+    def test_screenshot_signals(self, tmp_path, name):
+        path = write_yaml(tmp_path, f"screenshot:\n  signal_single: {name}\n")
+        assert load_configuration(path).screenshot.signal_single == name
 
     @pytest.mark.parametrize("playlist", ["open_library", "use_moc_state", "use_saved"])
     def test_startup_playlists(self, tmp_path, playlist):

@@ -15,8 +15,9 @@ All notable changes to this project will be documented in this file.
 
 - Saving a screenshot of the display to a PNG file
   when the service receives the `SIGUSR1` signal (e.g., `killall -USR1 mocassino`)
-- The `screenshot` section of the configuration file, with the
-  `screenshot.output_directory_path` setting, defaulting to `~/.screenshots`
+- The `screenshot` section of the configuration file, with the settings
+  `screenshot.output_directory_path`, defaulting to `~/.screenshots`,
+  and `screenshot.signal_single`, defaulting to `USR1`
 
 ### Changed
 

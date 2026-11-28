@@ -104,7 +104,7 @@ $ kill 15875
 #### Saving A Screenshot
 
 To save a screenshot of what the display shows, send the running service
-the `SIGUSR1` signal. Its process is named `mocassino`, so `killall` finds it:
+the `SIGUSR1` signal (or the one set by `screenshot.signal_single`). Its process is named `mocassino`, so `killall` finds it:
 
 ```bash
 # when the service runs as your user
@@ -126,7 +126,7 @@ showing what the display would show.
 
 > [!WARNING]
 > Do not use `systemctl kill --signal=SIGUSR1 mocassino` to send the signal:
-> it also reaches the MOC server, which is terminated by it.
+> it also reaches the MOC server, which can be terminated by it.
 
 With `-f / --foreground`, the service stays attached to the terminal,
 where it writes its log messages, until `Ctrl+C` is pressed.
@@ -323,6 +323,7 @@ run:
     on_volume_change: true
 screenshot:
   output_directory_path: /home/pi/.screenshots
+  signal_single: USR1
 startup:
   playlist: use_saved
   state: use_saved
@@ -415,6 +416,7 @@ is still reported as an error, and so is any file for `mocassino configuration`.
 | `run.save_state.on_track_change` | `true` | Whether the state is saved to the state file when the track changes; it can be changed from the `Settings` menu |
 | `run.save_state.on_volume_change` | `true` | Whether the state is saved to the state file when the volume changes; it can be changed from the `Settings` menu |
 | `screenshot.output_directory_path` | `~/.screenshots` | The directory where the screenshots are saved (see [Saving A Screenshot](#saving-a-screenshot)); it is created when the first screenshot is saved; with the installer script, it is `/opt/mocassino/run/.screenshots` |
+| `screenshot.signal_single` | `USR1` | The signal making the running service save a single screenshot, named without the `SIG` prefix: `TTIN`, `TTOU`, `USR1`, or `USR2`; the running service does nothing when it receives one of the others |
 | `startup.playlist` | `use_saved` | What the service does about the playlist when it starts: `open_library`, `use_moc_state`, or `use_saved` (see below); it can be changed from the `Settings` menu |
 | `startup.state` | `use_saved` | What playback state the service sets when it starts: `pause`, `play`, `stop`, or `use_saved` (see below); it can be changed from the `Settings` menu |
 | `startup.volume` | `use_saved` | What volume the service sets when it starts: `use_default` (the one in `playback.volume_default`) or `use_saved` (the one saved in the state file); it can be changed from the `Settings` menu |

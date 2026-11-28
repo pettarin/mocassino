@@ -28,7 +28,13 @@ from mocassino.configuration import (
     replace_invalid_configuration_file,
     simulated_defaults,
 )
-from mocassino.constants import ORIENTATIONS, ButtonsOrigin, DisplayTarget, RunMode
+from mocassino.constants import (
+    ORIENTATIONS,
+    ButtonsOrigin,
+    DisplayTarget,
+    RunMode,
+    ScreenshotSignal,
+)
 from mocassino.defaults import DEFAULT_CONFIGURATION_FILE_PATH
 from mocassino.simulator.tk import TkSimulator
 
@@ -365,8 +371,10 @@ def run(options: GlobalOptions, background: bool | None) -> None:
     A configuration file that is not valid is moved to a backup next to it,
     and replaced with one with the default values, so that the service can start.
 
-    The SIGINT and SIGTERM signals stop the service; the SIGUSR1 signal makes it save
-    a screenshot of the display (e.g., "killall -USR1 mocassino").
+    The SIGINT and SIGTERM signals stop the service; the signal in the configuration
+    (by default, SIGUSR1) makes it save a screenshot of the display
+    (e.g., "killall -USR1 mocassino"). The other signals that can be configured
+    for that (SIGTTIN, SIGTTOU, and SIGUSR2, by default) do nothing.
     """
     effective = _load_configuration(options, recover=True)
     if background is None:
@@ -383,6 +391,9 @@ def run(options: GlobalOptions, background: bool | None) -> None:
     try:
         app = build_app(effective, options.configuration_file_path, options.state_file_path)
 
+        def do_nothing(signal_number: int, frame: FrameType | None) -> None:
+            LOGGER.debug("Signal %d received: nothing to do", signal_number)
+
         def stop(signal_number: int, frame: FrameType | None) -> None:
             app.stop()
 
@@ -391,9 +402,18 @@ def run(options: GlobalOptions, background: bool | None) -> None:
 
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
-        signal.signal(signal.SIGUSR1, take_screenshot)
+        screenshot_signal = f"SIG{effective.screenshot.signal_single}"
+        # The signals that could ask for a screenshot, but do not, are given a handler
+        # doing nothing: otherwise, they would terminate or suspend the service.
+        # They are not ignored (SIG_IGN), as the commands run by the service
+        # (e.g., the MOC server) would then ignore them too
+        for choice in ScreenshotSignal:
+            name = f"SIG{choice.value}"
+            handler = take_screenshot if name == screenshot_signal else do_nothing
+            signal.signal(signal.Signals[name], handler)
         LOGGER.info(
-            "Running, press Ctrl+C or send SIGTERM to stop, send SIGUSR1 to save a screenshot"
+            "Running, press Ctrl+C or send SIGTERM to stop, send %s to save a screenshot",
+            screenshot_signal,
         )
         if app.simulator is None:
             app.run()
