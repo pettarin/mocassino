@@ -89,10 +89,8 @@ $ mocassino run
 mocassino is running in background (PID 15875)
 ```
 
-To stop the service, send it the `SIGTERM` signal (e.g., `kill 15875`).
-To save a screenshot of the display, send it the `SIGUSR1` signal
-(e.g., `killall -USR1 mocassino`); to save one at each step of the main loop,
-send it the `SIGTTIN` signal, and then the `SIGTTOU` signal to stop.
+To stop the service, send it the `SIGTERM` signal
+(e.g., `kill 15875` or `killall mocassino`).
 
 For development, it is normally helpful to run it on foreground:
 
@@ -100,8 +98,19 @@ For development, it is normally helpful to run it on foreground:
 $ mocassino run --foreground
 ```
 
+> [!NOTE]
+> Directory `/opt/mocassino/run` is the home location
+> for the `systemd` service,
+> as set up by the recommended installer script.
+>
+> When `mocassino` is run outside the `systemd` service,
+> its home location is the home directory of the user running the application:
+> for instance, the configuration file and state file will be located
+> in the `~/.config/mocassino` directory,
+> and the MOC directory will be `~/.moc`.
+
 To stop the service, send a `CTRL+C` in the shell running it,
-or a `SIGTERM` signal from another shell.
+or a `SIGTERM` signal from another shell (e.g., `killall mocassino`).
 
 To try the service on a PC without the hardware,
 specify the global option `--simulator`,
@@ -111,6 +120,15 @@ the hat display and buttons:
 ```bash
 $ mocassino --simulator run --foreground
 ```
+
+#### Signals
+
+TODO
+
+To save a screenshot of the display, send it the `SIGUSR1` signal
+(e.g., `killall -USR1 mocassino`); to save one at each step of the main loop,
+send it the `SIGTTIN` signal, and then the `SIGTTOU` signal to stop.
+
 
 ### CLI Usage
 
@@ -123,6 +141,7 @@ of the CLI tool `mocassino`.
 ## Project Structure
 
 TODO: run tree and annotate its output
+
 
 ## Branching And Versioning Policy
 
