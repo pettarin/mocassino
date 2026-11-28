@@ -91,7 +91,8 @@ mocassino is running in background (PID 15875)
 
 To stop the service, send it the `SIGTERM` signal (e.g., `kill 15875`).
 To save a screenshot of the display, send it the `SIGUSR1` signal
-(e.g., `killall -USR1 mocassino`).
+(e.g., `killall -USR1 mocassino`); to save one at each step of the main loop,
+send it the `SIGTTIN` signal, and then the `SIGTTOU` signal to stop.
 
 For development, it is normally helpful to run it on foreground:
 

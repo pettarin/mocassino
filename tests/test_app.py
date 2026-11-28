@@ -899,6 +899,148 @@ class TestScreenshot:
         save.assert_not_called()
 
 
+class TestScreenshots:
+    """Tests for the screenshots saved at each step by the App class"""
+
+    @pytest.fixture
+    def directory(self, tmp_path):
+        """The directory of the screenshots, which does not exist yet."""
+        return tmp_path / "screenshots"
+
+    @pytest.fixture
+    def now(self):
+        """The date and time of the application, which the tests move forward."""
+        return [datetime(2026, 11, 28, 9, 5, 7)]
+
+    @pytest.fixture
+    def app(self, mocker, tmp_path, state, moc, display, button_source, directory, now):
+        system = mocker.create_autospec(System, instance=True)
+        controller = Controller(state, moc, Library(tmp_path), system, DEFAULT_BUTTON_MAP)
+        return App(
+            state,
+            controller,
+            moc,
+            Renderer(),
+            display,
+            button_source,
+            screenshot_output_directory_path=directory,
+            now=lambda: now[0],
+        )
+
+    @staticmethod
+    def names(directory):
+        return sorted(path.name for path in directory.iterdir())
+
+    def test_screenshot_is_saved_at_each_step_until_stopped(self, app, directory, now, caplog):
+        app.step()
+        assert not directory.exists()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.start_screenshots()
+            app.step()
+            app.step()
+            now[0] = datetime(2026, 11, 28, 9, 5, 8)
+            app.step()
+            app.stop_screenshots()
+            app.step()
+            app.step()
+        assert self.names(directory) == [
+            "20261128090507.000001.mocassino.png",
+            "20261128090507.000002.mocassino.png",
+            "20261128090508.000003.mocassino.png",
+        ]
+        for path in directory.iterdir():
+            with Image.open(path) as image:
+                assert image.format == "PNG"
+                assert image.size == (240, 240)
+        messages = [record.getMessage() for record in caplog.records]
+        assert messages == [
+            "Started saving a screenshot at each step",
+            "Stopped saving a screenshot at each step: 3 saved",
+        ]
+
+    def test_screenshots_saved_are_logged_as_debug_messages(self, app, directory, caplog):
+        app.start_screenshots()
+        with caplog.at_level(logging.DEBUG, logger="mocassino.app"):
+            app.step()
+        path = directory / "20261128090507.000001.mocassino.png"
+        assert ("mocassino.app", logging.DEBUG, f"Screenshot saved to '{path}'") in (
+            caplog.record_tuples
+        )
+
+    def test_series_starts_from_one_again(self, app, directory):
+        app.start_screenshots()
+        app.step()
+        app.step()
+        app.stop_screenshots()
+        app.step()
+        for path in directory.iterdir():
+            path.unlink()
+        app.start_screenshots()
+        app.step()
+        assert self.names(directory) == ["20261128090507.000001.mocassino.png"]
+
+    def test_starting_twice_goes_on_with_the_series(self, app, directory):
+        app.start_screenshots()
+        app.step()
+        app.start_screenshots()
+        app.step()
+        assert self.names(directory) == [
+            "20261128090507.000001.mocassino.png",
+            "20261128090507.000002.mocassino.png",
+        ]
+
+    def test_stopping_when_not_started_does_nothing(self, app, directory, caplog):
+        app.stop_screenshots()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.step()
+        assert not directory.exists()
+        assert caplog.text == ""
+
+    def test_started_and_stopped_before_a_step_saves_nothing(self, app, directory, caplog):
+        app.start_screenshots()
+        app.stop_screenshots()
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.step()
+        assert not directory.exists()
+        assert caplog.text == ""
+
+    def test_single_screenshot_is_saved_during_a_series(self, app, directory):
+        app.start_screenshots()
+        app.step()
+        app.screenshot()
+        app.step()
+        app.step()
+        assert self.names(directory) == [
+            "20261128090507.000001.mocassino.png",
+            "20261128090507.000002.mocassino.png",
+            "20261128090507.000003.mocassino.png",
+            "20261128090507.mocassino.png",
+        ]
+
+    def test_series_ends_when_a_screenshot_cannot_be_saved(self, app, directory, caplog):
+        app.start_screenshots()
+        app.step()
+        for path in directory.iterdir():
+            path.unlink()
+        directory.rmdir()
+        directory.write_text("not a directory", encoding="utf-8")
+        with caplog.at_level(logging.INFO, logger="mocassino.app"):
+            app.step()
+            app.step()
+        messages = [record.getMessage() for record in caplog.records]
+        assert len(messages) == 2
+        assert messages[0].startswith(
+            f"Cannot save the screenshot to '{directory / '20261128090507.000002.mocassino.png'}'"
+        )
+        assert messages[1] == "Stopped saving a screenshot at each step: 1 saved"
+        directory.unlink()
+        app.step()
+        assert not directory.exists()
+        app.start_screenshots()
+        app.step()
+        assert self.names(directory) == ["20261128090507.000001.mocassino.png"]
+
+
 class TestBuildApp:
     """Tests for the build_app function"""
 

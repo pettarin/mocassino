@@ -123,7 +123,7 @@ class RunMode(StrEnum):
 
 
 class ScreenshotSignal(StrEnum):
-    """The signal asking the service for a screenshot, named as by kill (i.e., without "SIG").
+    """A signal asking the service for screenshots, named as by kill (i.e., without "SIG").
 
     The signals stopping the service (INT and TERM) are not among them.
     """

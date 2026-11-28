@@ -65,6 +65,8 @@ from mocassino.defaults import (
     DEFAULT_RUN_SAVE_STATE_ON_VOLUME_CHANGE,
     DEFAULT_SCREENSHOT_OUTPUT_DIRECTORY_PATH,
     DEFAULT_SCREENSHOT_SIGNALS_SINGLE,
+    DEFAULT_SCREENSHOT_SIGNALS_START,
+    DEFAULT_SCREENSHOT_SIGNALS_STOP,
     DEFAULT_STARTUP_PLAYLIST,
     DEFAULT_STARTUP_STATE,
     DEFAULT_STARTUP_VOLUME,
@@ -205,10 +207,14 @@ class RunConfiguration:
 class ScreenshotSignalsConfiguration:
     """The signals asking the running service for screenshots.
 
-    The single signal is the one asking for a single screenshot (a value of ScreenshotSignal).
+    The single signal asks for a single screenshot; the start and the stop signals
+    make the service start and stop saving a screenshot at each step of its main loop.
+    Each of them is a value of ScreenshotSignal, and they are all different.
     """
 
     single: str = DEFAULT_SCREENSHOT_SIGNALS_SINGLE
+    start: str = DEFAULT_SCREENSHOT_SIGNALS_START
+    stop: str = DEFAULT_SCREENSHOT_SIGNALS_STOP
 
 
 @dataclass(frozen=True)
@@ -420,6 +426,14 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
             configuration.screenshot.signals.single,
             configuration.screenshot.signals.single in list(ScreenshotSignal),
         ),
+        "screenshot.signals.start": (
+            configuration.screenshot.signals.start,
+            configuration.screenshot.signals.start in list(ScreenshotSignal),
+        ),
+        "screenshot.signals.stop": (
+            configuration.screenshot.signals.stop,
+            configuration.screenshot.signals.stop in list(ScreenshotSignal),
+        ),
         "startup.playlist": (
             configuration.startup.playlist,
             configuration.startup.playlist in list(StartupPlaylist),
@@ -436,6 +450,11 @@ def _build(*sources: Mapping[str, Any]) -> Configuration:
     for name, (value, valid) in checks.items():
         if not valid:
             raise ConfigurationError(f"Invalid value for '{name}': {value!r}")
+    signals = asdict(configuration.screenshot.signals)
+    if len(set(signals.values())) < len(signals):
+        raise ConfigurationError(
+            f"Invalid value for 'screenshot.signals': {signals!r} (the signals must all differ)"
+        )
     return configuration
 
 

@@ -371,10 +371,11 @@ def run(options: GlobalOptions, background: bool | None) -> None:
     A configuration file that is not valid is moved to a backup next to it,
     and replaced with one with the default values, so that the service can start.
 
-    The SIGINT and SIGTERM signals stop the service; the signal in the configuration
-    (by default, SIGUSR1) makes it save a screenshot of the display
-    (e.g., "killall -USR1 mocassino"). The other signals that can be configured
-    for that (SIGTTIN, SIGTTOU, and SIGUSR2, by default) do nothing.
+    The SIGINT and SIGTERM signals stop the service.
+    The signals in the configuration make it save a screenshot of the display
+    (by default, SIGUSR1: e.g., "killall -USR1 mocassino"), and start and stop saving one
+    at each step of its main loop (by default, SIGTTIN and SIGTTOU).
+    The other signals that can be configured for that (by default, SIGUSR2) do nothing.
     """
     effective = _load_configuration(options, recover=True)
     if background is None:
@@ -394,26 +395,41 @@ def run(options: GlobalOptions, background: bool | None) -> None:
         def do_nothing(signal_number: int, frame: FrameType | None) -> None:
             LOGGER.debug("Signal %d received: nothing to do", signal_number)
 
+        def start_screenshots(signal_number: int, frame: FrameType | None) -> None:
+            app.start_screenshots()
+
         def stop(signal_number: int, frame: FrameType | None) -> None:
             app.stop()
+
+        def stop_screenshots(signal_number: int, frame: FrameType | None) -> None:
+            app.stop_screenshots()
 
         def take_screenshot(signal_number: int, frame: FrameType | None) -> None:
             app.screenshot()
 
         signal.signal(signal.SIGINT, stop)
         signal.signal(signal.SIGTERM, stop)
-        screenshot_signal = f"SIG{effective.screenshot.signals.single}"
-        # The signals that could ask for a screenshot, but do not, are given a handler
+        signals = effective.screenshot.signals
+        handlers = {
+            signals.single: take_screenshot,
+            signals.start: start_screenshots,
+            signals.stop: stop_screenshots,
+        }
+        # The signals that could ask for screenshots, but do not, are given a handler
         # doing nothing: otherwise, they would terminate or suspend the service.
         # They are not ignored (SIG_IGN), as the commands run by the service
         # (e.g., the MOC server) would then ignore them too
         for choice in ScreenshotSignal:
-            name = f"SIG{choice.value}"
-            handler = take_screenshot if name == screenshot_signal else do_nothing
-            signal.signal(signal.Signals[name], handler)
+            signal.signal(
+                signal.Signals[f"SIG{choice.value}"],
+                handlers.get(choice.value, do_nothing),
+            )
         LOGGER.info(
-            "Running, press Ctrl+C or send SIGTERM to stop, send %s to save a screenshot",
-            screenshot_signal,
+            "Running, press Ctrl+C or send SIGTERM to stop; send SIG%s to save a screenshot, "
+            "SIG%s to start saving one at each step, SIG%s to stop",
+            signals.single,
+            signals.start,
+            signals.stop,
         )
         if app.simulator is None:
             app.run()

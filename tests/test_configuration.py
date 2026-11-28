@@ -88,7 +88,7 @@ class TestConfiguration:
         )
         assert configuration.screenshot == ScreenshotConfiguration(
             output_directory_path=home / ".screenshots",
-            signals=ScreenshotSignalsConfiguration(single="USR1"),
+            signals=ScreenshotSignalsConfiguration(single="USR1", start="TTIN", stop="TTOU"),
         )
         assert configuration.startup == StartupConfiguration(
             playlist="use_saved", state="use_saved", volume="use_saved"
@@ -147,7 +147,7 @@ class TestConfiguration:
             },
             "screenshot": {
                 "output_directory_path": str(home / ".screenshots"),
-                "signals": {"single": "USR1"},
+                "signals": {"single": "USR1", "start": "TTIN", "stop": "TTOU"},
             },
             "startup": {
                 "playlist": "use_saved",
@@ -418,10 +418,42 @@ class TestLoadConfiguration:
         with pytest.raises(ConfigurationError, match=f"Unknown configuration keys: {key}$"):
             load_configuration(path)
 
-    @pytest.mark.parametrize("name", ["TTIN", "TTOU", "USR1", "USR2"])
-    def test_screenshot_signals(self, tmp_path, name):
-        path = write_yaml(tmp_path, f"screenshot:\n  signals:\n    single: {name}\n")
-        assert load_configuration(path).screenshot.signals.single == name
+    @pytest.mark.parametrize(
+        ("single", "start", "stop"),
+        [("USR2", "USR1", "TTIN"), ("TTOU", "USR2", "USR1"), ("TTIN", "TTOU", "USR2")],
+    )
+    def test_screenshot_signals(self, tmp_path, single, start, stop):
+        path = write_yaml(
+            tmp_path,
+            f"screenshot:\n  signals:\n    single: {single}\n    start: {start}\n"
+            f"    stop: {stop}\n",
+        )
+        assert load_configuration(path).screenshot.signals == ScreenshotSignalsConfiguration(
+            single=single, start=start, stop=stop
+        )
+
+    def test_screenshot_signals_one_only(self, tmp_path):
+        path = write_yaml(tmp_path, "screenshot:\n  signals:\n    single: USR2\n")
+        assert load_configuration(path).screenshot.signals == ScreenshotSignalsConfiguration(
+            single="USR2", start="TTIN", stop="TTOU"
+        )
+
+    @pytest.mark.parametrize(
+        "signals",
+        [
+            {"single": "TTIN"},
+            {"single": "TTOU"},
+            {"start": "USR1"},
+            {"start": "USR2", "stop": "USR2"},
+            {"single": "USR2", "start": "USR2", "stop": "USR2"},
+        ],
+    )
+    def test_screenshot_signals_not_different(self, signals):
+        with pytest.raises(
+            ConfigurationError,
+            match=r"Invalid value for 'screenshot.signals': .* \(the signals must all differ\)",
+        ):
+            load_configuration(overrides={"screenshot": {"signals": signals}})
 
     def test_screenshot_signals_partial_or_empty(self, tmp_path):
         path = write_yaml(tmp_path, "screenshot:\n  signals:\n    single:\n")
@@ -433,12 +465,13 @@ class TestLoadConfiguration:
         with pytest.raises(ConfigurationError, match="Invalid value for 'screenshot.signals'"):
             load_configuration(overrides={"screenshot": {"signals": "USR1"}})
 
+    @pytest.mark.parametrize("key", ["single", "start", "stop"])
     @pytest.mark.parametrize("value", ["HUP", "INT", "KILL", "SIGUSR1", "TERM", "usr1", 10])
-    def test_screenshot_signals_not_valid(self, value):
+    def test_screenshot_signals_not_valid(self, key, value):
         with pytest.raises(
-            ConfigurationError, match=f"Invalid value for 'screenshot.signals.single': {value!r}"
+            ConfigurationError, match=f"Invalid value for 'screenshot.signals.{key}': {value!r}"
         ):
-            load_configuration(overrides={"screenshot": {"signals": {"single": value}}})
+            load_configuration(overrides={"screenshot": {"signals": {key: value}}})
 
     def test_screenshot_signals_unknown(self):
         with pytest.raises(

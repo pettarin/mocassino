@@ -874,34 +874,54 @@ class TestRunCommand:
         app.stop.assert_not_called()
 
     @pytest.mark.parametrize(
-        ("name", "expected"),
+        ("single", "start", "stop", "unused"),
         [
-            ("TTIN", signal.SIGTTIN),
-            ("TTOU", signal.SIGTTOU),
-            ("USR1", signal.SIGUSR1),
-            ("USR2", signal.SIGUSR2),
+            ("USR1", "TTIN", "TTOU", "USR2"),
+            ("USR2", "USR1", "TTIN", "TTOU"),
+            ("TTOU", "USR2", "USR1", "TTIN"),
+            ("TTIN", "TTOU", "USR2", "USR1"),
         ],
     )
-    def test_signal_saving_a_screenshot_is_the_configured_one(
-        self, runner, app, daemonize, set_signal, tmp_path, caplog, name, expected
+    def test_signals_for_the_screenshots_are_the_configured_ones(
+        self, runner, app, daemonize, set_signal, tmp_path, caplog, single, start, stop, unused
     ):
         path = tmp_path / "custom.yaml"
-        path.write_text(f"screenshot:\n  signals:\n    single: {name}\n", encoding="utf-8")
+        path.write_text(
+            f"screenshot:\n  signals:\n    single: {single}\n    start: {start}\n"
+            f"    stop: {stop}\n",
+            encoding="utf-8",
+        )
         with caplog.at_level(logging.INFO, logger="mocassino.cli"):
             result = runner.invoke(main, ["-c", str(path), "-l", str(tmp_path), "run"])
         assert result.exit_code == 0
         handlers = {call.args[0]: call.args[1] for call in set_signal.call_args_list}
-        choices = {signal.SIGTTIN, signal.SIGTTOU, signal.SIGUSR1, signal.SIGUSR2}
-        others = choices - {expected}
-        assert set(handlers) == {signal.SIGINT, signal.SIGTERM, expected, *others}
-        for other in others:
-            handlers[other](other, None)
-        app.screenshot.assert_not_called()
+        assert set(handlers) == {
+            signal.SIGINT,
+            signal.SIGTERM,
+            signal.SIGTTIN,
+            signal.SIGTTOU,
+            signal.SIGUSR1,
+            signal.SIGUSR2,
+        }
+        methods = {
+            single: app.screenshot,
+            start: app.start_screenshots,
+            stop: app.stop_screenshots,
+        }
+        handlers[signal.Signals[f"SIG{unused}"]](0, None)
+        for method in methods.values():
+            method.assert_not_called()
+        for name, method in methods.items():
+            handlers[signal.Signals[f"SIG{name}"]](0, None)
+            method.assert_called_once_with()
+        assert app.screenshot.call_count == 1
+        assert app.start_screenshots.call_count == 1
+        assert app.stop_screenshots.call_count == 1
         app.stop.assert_not_called()
-        handlers[expected](expected, None)
-        app.screenshot.assert_called_once_with()
-        app.stop.assert_not_called()
-        assert f"send SIG{name} to save a screenshot" in caplog.text
+        assert (
+            f"send SIG{single} to save a screenshot, SIG{start} to start saving one "
+            f"at each step, SIG{stop} to stop"
+        ) in caplog.text
 
     def test_process_is_named_after_the_service(
         self, runner, mocker, app, arguments, daemonize, set_process_name

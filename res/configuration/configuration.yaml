@@ -59,6 +59,8 @@ screenshot:
   output_directory_path: /opt/mocassino/run/.screenshots
   signals:
     single: USR1
+    start: TTIN
+    stop: TTOU
 startup:
   playlist: use_saved
   state: use_saved

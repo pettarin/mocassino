@@ -64,6 +64,9 @@ from mocassino.view.renderer import Renderer
 LOGGER: logging.Logger = logging.getLogger(__name__)
 # The name of the file of a screenshot, from when it is taken
 SCREENSHOT_FILE_NAME_FORMAT: str = "%Y%m%d%H%M%S.mocassino.png"
+# The name of the file of a screenshot of a series (one at each step), from when it is taken
+# and from its number in the series, as several of them are taken in the same second
+SCREENSHOTS_FILE_NAME_FORMAT: str = "%Y%m%d%H%M%S.{number:06d}.mocassino.png"
 # The playback state each startup state setting asks for; none, for the one using what was saved
 STARTUP_STATES: dict[StartupState, MocState] = {
     StartupState.PAUSE: MocState.PAUSE,
@@ -83,7 +86,8 @@ class App:
     and on exit.
     When the application starts, the playback saved there is resumed, if possible.
 
-    When asked to (see screenshot), what the display shows is also saved to a PNG file.
+    When asked to (see screenshot), what the display shows is also saved to a PNG file;
+    it can also be saved at each step, as a series (see start_screenshots and stop_screenshots).
     """
 
     def __init__(
@@ -130,6 +134,10 @@ class App:
         # Set when a screenshot is asked for; it is taken by the main loop, at its next step
         self._screenshot = threading.Event()
         self._screenshot_output_directory_path = screenshot_output_directory_path
+        # Set while a screenshot is asked for at each step of the main loop
+        self._screenshots = threading.Event()
+        # How many screenshots the series being saved has; None, while no series is being saved
+        self._screenshots_saved: int | None = None
         self._simulator = simulator
         self._state = state
         self._state_file = state_file
@@ -208,6 +216,29 @@ class App:
                 LOGGER.error("Cannot get the MOC status: %s", exc)
                 self._last_error = str(exc)
 
+    def _save_screenshots(self) -> None:
+        """Save the screenshots asked for: a single one, and the next one of a series.
+
+        A series starts and ends at the step following the request (see start_screenshots
+        and stop_screenshots); it also ends when one of its screenshots cannot be saved,
+        so that the same error is not logged at each step.
+        """
+        if self._screenshot.is_set():
+            self._screenshot.clear()
+            self._take_screenshot()
+        asked = self._screenshots.is_set()
+        if asked and self._screenshots_saved is None:
+            LOGGER.info("Started saving a screenshot at each step")
+            self._screenshots_saved = 0
+        if self._screenshots_saved is None:
+            return
+        if asked and self._take_screenshot(self._screenshots_saved + 1):
+            self._screenshots_saved += 1
+            return
+        self._screenshots.clear()
+        LOGGER.info("Stopped saving a screenshot at each step: %d saved", self._screenshots_saved)
+        self._screenshots_saved = None
+
     def _save_state(self) -> None:
         """Save the state to the state file, if there is one.
 
@@ -256,26 +287,38 @@ class App:
         state = self._state
         return (state.status.file_path, state.status.state, state.volume)
 
-    def _take_screenshot(self) -> None:
+    def _take_screenshot(self, number: int | None = None) -> bool:
         """Save what the display shows to a PNG file, named after the current date and time.
 
         The frame is drawn again from the state, upright, whatever the orientation
         of the display, and even if the display has been turned off by the timeout.
         The directory of the screenshots is created, if needed.
         An error is logged, not raised, so that the main loop goes on.
+
+        :param number: the number of the screenshot in its series, which is then
+                       in the name of the file too; None, for a single screenshot
+        :return: whether the screenshot has been saved
         """
         directory_path = self._screenshot_output_directory_path
         if directory_path is None:
             LOGGER.warning("Cannot save the screenshot: there is no directory to save it to")
-            return
-        path = directory_path / self._now().strftime(SCREENSHOT_FILE_NAME_FORMAT)
+            return False
+        if number is None:
+            name = self._now().strftime(SCREENSHOT_FILE_NAME_FORMAT)
+        else:
+            name = self._now().strftime(SCREENSHOTS_FILE_NAME_FORMAT).format(number=number)
+        path = directory_path / name
         try:
             directory_path.mkdir(parents=True, exist_ok=True)
             self._renderer.render(self._state, rotated=False).save(path, format="PNG")
         except OSError as exc:
             LOGGER.error("Cannot save the screenshot to '%s': %s", path, exc)
-        else:
-            LOGGER.info("Screenshot saved to '%s'", path)
+            return False
+        # A series has several screenshots per second: its files are not logged one by one
+        LOGGER.log(
+            logging.INFO if number is None else logging.DEBUG, "Screenshot saved to '%s'", path
+        )
+        return True
 
     def _update_playlist(self) -> None:
         """Rebuild the playlist of the state, if the current track is played from elsewhere.
@@ -377,13 +420,21 @@ class App:
         self._button_source.start(self._events)
         self._last_press = self._clock()
 
+    def start_screenshots(self) -> None:
+        """Ask the main loop to save a screenshot at each step, until asked to stop.
+
+        Nothing changes if it is doing so already.
+        It can be called from a signal handler, or from another thread.
+        """
+        self._screenshots.set()
+
     def step(self) -> None:
         """Perform one step of the main loop.
 
         Wait for a button event, for the refresh delay at most; handle all the events in the queue;
         then update the state from MOC, save it if the settings say so, and draw it,
         unless the display has been turned off by the timeout.
-        Last, a screenshot is saved, if one has been asked for.
+        Last, a screenshot is saved, if one has been asked for, or if they are at each step.
         A button press turns the display back on, if off: then, it does nothing else,
         and neither do the other events in the queue (e.g., those of a held button).
         """
@@ -413,13 +464,19 @@ class App:
         self._apply_timeout()
         if self._display_on:
             self._draw()
-        if self._screenshot.is_set():
-            self._screenshot.clear()
-            self._take_screenshot()
+        self._save_screenshots()
 
     def stop(self) -> None:
         """Ask the main loop to end; it does so within the refresh delay."""
         self._stop.set()
+
+    def stop_screenshots(self) -> None:
+        """Ask the main loop to stop saving a screenshot at each step.
+
+        Nothing changes if it is not doing so.
+        It can be called from a signal handler, or from another thread.
+        """
+        self._screenshots.clear()
 
 
 def _build_button_source(

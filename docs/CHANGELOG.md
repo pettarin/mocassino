@@ -15,9 +15,13 @@ All notable changes to this project will be documented in this file.
 
 - Saving a screenshot of the display to a PNG file
   when the service receives the `SIGUSR1` signal (e.g., `killall -USR1 mocassino`)
+- Saving a screenshot of the display at each step of the main loop,
+  from when the service receives the `SIGTTIN` signal
+  until it receives the `SIGTTOU` signal
 - The `screenshot` section of the configuration file, with the settings
   `screenshot.output_directory_path`, defaulting to `~/.screenshots`,
-  and `screenshot.signals.single`, defaulting to `USR1`
+  and `screenshot.signals.single`, `screenshot.signals.start`,
+  and `screenshot.signals.stop`, defaulting to `USR1`, `TTIN`, and `TTOU`
 
 ### Changed
 
