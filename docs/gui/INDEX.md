@@ -27,7 +27,7 @@ the four buttons are located as described in the following table:
 | `X`          | Top Right    |
 | `Y`          | Bottom Right |
 
-![Mocassino with display with rotation 0 (audio jack on the left)](../../imgs/device_rotation_0.png)
+![Mocassino with display with rotation 0 (audio jack on the left)](../../imgs/device_rotation_0.jpg)
 
 When a different orientation is selected, the actions
 are attached to the location of the button with respect to the display.
@@ -41,7 +41,7 @@ the following mapping takes place:
 | `B`          | Top Right    | `X`                                   |
 | `A`          | Bottom Right | `Y`                                   |
 
-![Mocassino with display with rotation 180 (audio jack on the right)](../../imgs/device_rotation_180.png)
+![Mocassino with display with rotation 180 (audio jack on the right)](../../imgs/device_rotation_180.jpg)
 
 Similarly for orientation `90`:
 
