@@ -177,6 +177,8 @@ The `Settings` menu has the following submenus:
 
 ![Settings menu](../../imgs/settings_menu.png)
 
+`Settings > Display` submenus:
+
 ![Settings > Display menu](../../imgs/display_menu.png)
 ![Settings > Display > Brightness menu](../../imgs/brightness_menu.png)
 ![Settings > Display > Colors menu](../../imgs/colors_menu.png)
@@ -186,20 +188,28 @@ The `Settings` menu has the following submenus:
 ![Settings > Display > UI elements menu](../../imgs/ui_elements_menu.png)
 ![Settings > Display > UI elements > Right timer value menu](../../imgs/right_timer_value_menu.png)
 
+`Settings > Playback` submenus:
+
 ![Settings > Playback menu](../../imgs/playback_menu.png)
 ![Settings > Playback > Seek step menu](../../imgs/seek_step_menu.png)
 ![Settings > Playback > Volume default menu](../../imgs/volume_default_menu.png)
 ![Settings > Playback > Volume step menu](../../imgs/volume_step_menu.png)
+
+`Settings > Run` submenus:
 
 ![Settings > Run menu](../../imgs/run_menu.png)
 ![Settings > Run > MOC state on exit menu](../../imgs/moc_state_on_exit_menu.png)
 ![Settings > Run > Refresh delay menu](../../imgs/refresh_delay_menu.png)
 ![Settings > Run > Save state menu](../../imgs/save_state_menu.png)
 
+`Settings > Startup` submenus:
+
 ![Settings > Startup menu](../../imgs/startup_menu.png)
 ![Settings > Startup > Playlist menu](../../imgs/startup_playlist_menu.png)
 ![Settings > Startup > State menu](../../imgs/startup_state_menu.png)
 ![Settings > Startup > Volume menu](../../imgs/startup_volume_menu.png)
+
+`Settings > Reset all settings` submenus:
 
 ![Settings > Reset all settings menu](../../imgs/reset_all_settings_menu_confirmation.png)
 
@@ -209,10 +219,10 @@ The `System` menu has the following submenus:
 
 ![System menu](../../imgs/system_menu.png)
 
+Submenus:
+
 ![System > Restart service menu](../../imgs/restart_service_menu_confirmation.png)
-
 ![System > Reboot menu](../../imgs/reboot_menu_confirmation.png)
-
 ![System > Shutdown menu](../../imgs/shutdown_menu_confirmation.png)
 
 #### About Mocassino Menu
@@ -221,10 +231,10 @@ The `About Mocassino` menu has the following items and submenus:
 
 ![About mocassino menu](../../imgs/about_mocassino_menu.png)
 
+Submenus:
+
 ![About mocassino > Host menu](../../imgs/host_menu.png)
-
 ![About mocassino > OS menu](../../imgs/os_menu.png)
-
 ![About mocassino > Python menu](../../imgs/python_menu.png)
 
 #### Buttons
