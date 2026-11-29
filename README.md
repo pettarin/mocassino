@@ -23,7 +23,7 @@ TODO: add here a photograph of the actual device running mocassino
 The supported
 [Pimoroni](https://shop.pimoroni.com/)
 Pirate Audio hats are those featuring
-the 1.3" IPS color LCD (240x240 px, ST7789 driver) display
+the 1.3" IPS color LCD display (240x240 px, ST7789 driver)
 with four tactile buttons and a DAC:
 
 - [Pirate Audio: 3W Stereo Amp](https://shop.pimoroni.com/en-eu/products/pirate-audio-3w-stereo-amp?variant=31189753233491)
@@ -54,7 +54,7 @@ with four tactile buttons and a DAC:
 
 ## Requirements
 
-- One of the supporetd Raspberry Pi devices: 3, 4, 5, Zero, Zero 2
+- One of the supported Raspberry Pi devices: 3, 4, 5, Zero, Zero 2
 - One of the supported Pimoroni Pirate Audio hats listed above
 - An SD card or SSD with a (64-bit) OS based on Debian 13 (trixie) installed
   (e.g., Raspberry Pi OS Full or Lite, DietPi, etc.)
@@ -276,25 +276,26 @@ and orientation `270`:
 ### Playback Screen
 
 The first time the service runs, immediately after its installation,
-it will show the following "Playback Screen":
+it shows the following "Playback Screen":
 
 ![Playback screen after setup](imgs/playback_screen_after_setup.png)
 
-After selecting a directory or file to play,
+After selecting a directory or file to play
+(see Section "Library Menu" below for the details),
 the "Playback Screen" will be similar to the following:
 
 ![Playback screen after open](imgs/playback_screen_after_open.png)
 
-The UI shows:
+The elements of the UI are:
 
 - on each of the four corners of the display
   the icon of the action triggered by the corresponding button
   (short press inwards, long/hold press outwards);
-- a playlist progress bar on the left side of the display;
-- a volume bar on the right side of the display;
-- the author, title, and album of the current audio file,
-  featured prominently in the central part of the display;
-- on the bottom part:
+- on the left side of the display, the playlist progress bar;
+- on the right side of the display, the volume bar;
+- in the central part of the display, top to bottom,
+  the author, title, and album of the current audio file;
+- on the bottom part of the display:
   - a playback progress bar of the current audio file;
   - the elapsed and total time
     (or the remaining time, depending on the current settings)
@@ -311,6 +312,13 @@ on the left, and the volume bar on the right can be hidden:
 > [!NOTE]
 > The author, title and album cannot be hidden
 > in the current implementation.
+
+> [!NOTE]
+> When the side icons are hidden, also the playlist progress bar
+> and the volume bar are automatically hidden.
+>
+> On the other hand, the playlist progress bar and/or the volume bar
+> can be hidden while the side icons are still shown.
 
 #### Buttons
 
