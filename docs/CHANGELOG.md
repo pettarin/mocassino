@@ -9,13 +9,19 @@ All notable changes to this project will be documented in this file.
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [0.0.10] - To be released
+## [0.0.10] - 2026-11-29
+
+### Added
+
+- Photographs of actual devices and screenshots of the display
+  for the main screens/menus to the main `README.md` file
+- The "GUI Usage" page to `docs/gui/INDEX.md`, containing screenshots
+  of all available screens and menus
 
 ### Fixed
 
-- The installer script wrote the screenshots directory in the configuration file
-  as `.screenshots` in the home directory of `root`, where the service cannot write,
-  instead of `/opt/mocassino/run/.screenshots`
+- A defect in the installer script that was not resolving
+  the `$HOME` directory correctly, resulting in errors when saving screenshots
 
 
 ## [0.0.9] - 2026-11-28
