@@ -183,10 +183,29 @@ The `Settings` menu has the following submenus:
 ![Settings > Display > Brightness menu](../../imgs/brightness_menu.png)
 ![Settings > Display > Colors menu](../../imgs/colors_menu.png)
 ![Settings > Display > Colors > Accented menu](../../imgs/accented_menu.png)
+![Settings > Display > Colors > Background menu](../../imgs/background_menu.png)
+![Settings > Display > Colors > Muted menu](../../imgs/muted_menu.png)
+![Settings > Display > Colors > Normal menu](../../imgs/normal_menu.png)
+![Settings > Display > Colors > Track menu](../../imgs/track_menu.png)
+![Settings > Display > Colors > Reset all colors menu](../../imgs/reset_all_colors_menu_confirmation.png)
 ![Settings > Display > Orientation menu](../../imgs/orientation_menu.png)
 ![Settings > Display > Timeout menu](../../imgs/timeout_menu.png)
 ![Settings > Display > UI elements menu](../../imgs/ui_elements_menu.png)
 ![Settings > Display > UI elements > Right timer value menu](../../imgs/right_timer_value_menu.png)
+
+Examples of different UI elements shown/hidden:
+
+![Settings > Display > UI elements menu with all elements shown](../../imgs/ui_elements_menu_all.png)
+![Settings > Display > UI elements menu with all elements shown, corresponding screen](../../imgs/ui_elements_menu_all_screen.png)
+
+![Settings > Display > UI elements menu with no side bars shown](../../imgs/ui_elements_menu_no_side_bars.png)
+![Settings > Display > UI elements menu with no side bars shown, corresponding screen](../../imgs/ui_elements_menu_no_side_bars_screen.png)
+
+![Settings > Display > UI elements menu with no side bars nor timers shown](../../imgs/ui_elements_menu_no_side_bars_no_timers.png)
+![Settings > Display > UI elements menu with no side bars nor timers shown, corresponding screen](../../imgs/ui_elements_menu_no_side_bars_no_timers_screen.png)
+
+![Settings > Display > UI elements menu with only timers shown](../../imgs/ui_elements_menu_only_timers.png)
+![Settings > Display > UI elements menu with only timers shown, corresponding screen](../../imgs/ui_elements_menu_only_timers_screen.png)
 
 `Settings > Playback` submenus:
 
@@ -198,6 +217,9 @@ The `Settings` menu has the following submenus:
 `Settings > Run` submenus:
 
 ![Settings > Run menu](../../imgs/run_menu.png)
+![Settings > Run > Library menu 1](../../imgs/run_library_menu_1.png)
+![Settings > Run > Library menu 2](../../imgs/run_library_menu_2.png)
+![Settings > Run > Library menu 3](../../imgs/run_library_menu_3.png)
 ![Settings > Run > MOC state on exit menu](../../imgs/moc_state_on_exit_menu.png)
 ![Settings > Run > Refresh delay menu](../../imgs/refresh_delay_menu.png)
 ![Settings > Run > Save state menu](../../imgs/save_state_menu.png)
@@ -236,6 +258,9 @@ Submenus:
 ![About mocassino > Host menu](../../imgs/host_menu.png)
 ![About mocassino > OS menu](../../imgs/os_menu.png)
 ![About mocassino > Python menu](../../imgs/python_menu.png)
+
+> [!TIP]
+> The submenus in the `About Mocassino` menu are all read-only.
 
 #### Buttons
 
