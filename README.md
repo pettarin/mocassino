@@ -343,7 +343,10 @@ in a hierarchical tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 ![Settings menu](imgs/settings_menu.png)
 
-Submenus (first level only):
+Submenus (first level only; to see a screenshot of all the submenus,
+consult the detailed
+[GUI Usage](https://github.com/pettarin/mocassino/blob/main/docs/gui/INDEX.md)
+documentation):
 
 ![Settings > Display menu](imgs/display_menu.png)
 ![Settings > Playback menu](imgs/playback_menu.png)
@@ -369,7 +372,7 @@ Examples of different UI elements shown/hidden:
 
 ![System menu](imgs/system_menu.png)
 
-Submenus (first level only):
+Submenus:
 
 ![System > Restart service menu](imgs/restart_service_menu_confirmation.png)
 ![System > Reboot menu](imgs/reboot_menu_confirmation.png)
