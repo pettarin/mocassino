@@ -464,3 +464,21 @@ file for details.
 
 - Alberto Pettarin ([Web](https://www.albertopettarin.it))
 
+
+## About The Name **mocassino**
+
+["Mocassino"](https://www.treccani.it/vocabolario/mocassino/)
+is the Italian word for
+["moccasin"](https://dictionary.cambridge.org/dictionary/english/moccasin):
+a soft leather shoe that you slide onto your foot and do not fasten,
+that has stitches around the top at the front.
+
+It is simply the first word that came to Alberto's mind
+that started with the letters "MOC" and sounded musical,
+without a particular reason.
+
+But, in retrospective, one can surely argue that
+`mocassino` integrates with
+[MOC](https://moc.daper.net/)
+seamlessly, like a moccasin.
+
