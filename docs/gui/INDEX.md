@@ -166,8 +166,8 @@ regenerates the current playlist, adding the appropriate file(s),
 possibly recursively inspecting subdirectories of the selected directory,
 and returns to the "Playback Screen" view, starting the playback.
 
-The above screenshots shows a music library
-organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
+The above screenshots show a music library organized
+in a hierarchical tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 #### Settings Menu
 
