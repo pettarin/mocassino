@@ -178,6 +178,12 @@ The `Settings` menu has the following submenus:
 ![Settings menu](../../imgs/settings_menu.png)
 
 ![Settings > Display menu](../../imgs/display_menu.png)
+![Settings > Display > Brightness menu](../../imgs/brightness_menu.png)
+![Settings > Display > Colors menu](../../imgs/colors_menu.png)
+![Settings > Display > Orientation menu](../../imgs/orientation_menu.png)
+![Settings > Display > Timeout menu](../../imgs/timeout_menu.png)
+![Settings > Display > UI elements menu](../../imgs/ui_elements_menu.png)
+![Settings > Display > UI elements > Right timer value menu](../../imgs/right_timer_value_menu.png)
 
 ![Settings > Playback menu](../../imgs/playback_menu.png)
 
