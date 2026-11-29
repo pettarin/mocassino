@@ -54,11 +54,13 @@ with four tactile buttons and a DAC:
 
 ## Requirements
 
-- One of the supported Raspberry Pi devices: 3, 4, 5, Zero, Zero 2
-- One of the supported Pimoroni Pirate Audio hats listed above
-- An SD card or SSD with a (64-bit) OS based on Debian 13 (trixie) installed
-  (e.g., Raspberry Pi OS Full or Lite, DietPi, etc.)
-- Some local audio files (FLAC, MP3, OGG, WAV)  to play
+- One of the supported Raspberry Pi devices:
+  3, 4, 5, Zero, Zero 2
+- One of the supported Pimoroni Pirate Audio hats:
+  3W Stereo Amp, Headphone Amp, Line-out, Speaker
+- An SD card or SSD with a (64-bit) OS based on Debian 13/trixie
+  installed (e.g., Raspberry Pi OS Full or Lite, DietPi, etc.)
+- Some local audio files to play, in FLAC/MP3/OGG/WAV format
 
 Make sure your `/boot/firmware/config.txt` has the following entries:
 
