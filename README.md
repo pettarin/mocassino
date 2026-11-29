@@ -356,6 +356,8 @@ the browser of the music library directory:
 
 ![Library menu 2](imgs/library_menu_2.png)
 
+![Library menu 3](imgs/library_menu_3.png)
+
 Selecting the "Play this folder" item
 (or a selecting a single file)
 regenerates the current playlist, adding the appropriate file(s),
