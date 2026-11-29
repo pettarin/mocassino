@@ -308,10 +308,10 @@ and then selected by pressing the Bottom Left button:
 the corresponding submenu or choices will be displayed.
 
 Menu items with a square box on the right represent a boolean value
-(full box for `true`, empty box for `false`):
+(`■` for `true`, `☐` for `false`):
 highlighting it (Top/Bottom Right buttons)
 and selecting it (Bottom Left button)
-will toggle the boolean value.
+will toggle the corresponding boolean value.
 
 ### Library Menu
 
@@ -343,13 +343,35 @@ organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 ![Settings menu](imgs/settings_menu.png)
 
+![Settings > Display menu](imgs/display_menu.png)
+
+![Settings > Playback menu](imgs/playback_menu.png)
+
+![Settings > Run menu](imgs/run_menu.png)
+
+![Settings > Startup menu](imgs/run_menu.png)
+
+![Settings > Reset all settings menu](imgs/reset_all_settings_menu.png)
+
 #### System Menu
 
 ![System menu](imgs/system_menu.png)
 
+![System > Restart service menu](imgs/restart_service_menu_confirmation.png)
+
+![System > Reboot menu](imgs/reboot_menu_confirmation.png)
+
+![System > Shutdown menu](imgs/shutdown_menu_confirmation.png)
+
 #### About Mocassino Menu
 
 ![About mocassino menu](imgs/about_mocassino_menu.png)
+
+![About mocassino > Host menu](imgs/host_menu.png)
+
+![About mocassino > OS menu](imgs/os_menu.png)
+
+![About mocassino > Python menu](imgs/python_menu.png)
 
 #### Buttons
 
