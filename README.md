@@ -6,8 +6,7 @@ for Raspberry Pi devices with Pimoroni Pirate Audio hats
 
 ## Overview
 
-`mocassino` is a background service
-turning a
+`mocassino` is a service turning a
 [Raspberry Pi](https://www.raspberrypi.com/)
 device with a
 [Pimoroni](https://shop.pimoroni.com/)
@@ -215,17 +214,18 @@ documentation for the details.
 
 ## Usage
 
-The installation script installs `mocassino`
-to be run in background via a `systemd` service,
+The installation script installs `mocassino` as a `systemd` service,
 which is started automatically when the device boots up
-and after the installation.
+(and immediately after its installation).
 
-The MOC server is started automatically, if it is not already running.
+The MOC server is started automatically by `mocassino`,
+if it is not already running.
 
-By default, `mocassino` restores both the playback and volume state
-that were saved the last time the service ran.
-It is possible to change this behavior in the "Settings" menu,
-as detailed in the subsections "Menu Mode" below.
+By default, on startup `mocassino` restores
+both the playback state and volume as they were saved
+the last time the service ran,
+but this behavior can be changed in the "Settings" menu,
+for instance always opening the music library browser on startup.
 
 ### Buttons
 
@@ -240,9 +240,41 @@ TODO: add here a photograph of the actual device running mocassino
 
 ### Playback Mode
 
-TODO add screenshots here
+The first time the service runs, immediately after its installation,
+it will show the following screen:
 
-The default actions for the four buttons of the hat are:
+![Playback mode after setup](imgs/playback_mode_after_setup.png)
+
+After selecting a directory or file to play,
+the playback view will be similar to the following:
+
+![Playback mode after open](imgs/playback_mode_after_open.png)
+
+The UI shows:
+
+- on each of the corners of the display
+  the icon of the action triggered by each button
+  (short press inwards, long/hold press outwards);
+- a playlist progress bar on the left side of the display;
+- a volume bar on the right side of the display;
+- the author, title, and album of the current audio file,
+  featured prominently in the central part of the display;
+- on the bottom part:
+  - a playback progress bar of the current audio file;
+  - the elapsed and total time of the current audio file;
+  - a play/pause/stop icon representing the current playback state.
+
+In the `Settings > Display > UI Elements` menu
+it is possible to select what UI elements are shown or hidden.
+For example, the side icons at the corners, the playlist progress bar
+on the left, and the volume bar on the right can be hidden:
+
+![Playback mode after open](imgs/playback_mode_no_side_icons.png)
+
+#### Buttons
+
+The default actions for the four buttons of the hat while the "Playback mode"
+screen is displayed are:
 
 | Button | Short Click  | Long/Hold Click |
 |--------|--------------|-----------------|
