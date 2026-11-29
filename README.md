@@ -224,31 +224,66 @@ if it is not already running.
 By default, on startup `mocassino` restores
 both the playback state and volume as they were saved
 the last time the service ran,
-but this behavior can be changed in the "Settings" menu,
-for instance always opening the music library browser on startup.
+but this behavior can be changed in the `Settings > Startup` menu,
+for instance always opening the music library browser,
+pausing the playback, and setting a default volume level on startup.
+See below for details.
 
 ### Buttons
 
 TODO: add here a photograph of the actual device running mocassino
 
-| Button | Location     |
-|--------|--------------|
-| `A`    | Top Left     |
-| `B`    | Bottom Left  |
-| `X`    | Top Right    |
-| `Y`    | Bottom Right |
+With the default display orientation `0`,
+the four buttons are located as described in the following table:
 
-### Playback Mode
+| Button Label | Location     |
+|--------------|--------------|
+| `A`          | Top Left     |
+| `B`          | Bottom Left  |
+| `X`          | Top Right    |
+| `Y`          | Bottom Right |
+
+When a different orientation is selected, the actions
+are attached to the location of the button with respect to the display.
+For instance, when orientation `180` is selected,
+the following mapping takes place:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `Y`          | Top Left     | `A`                                   |
+| `X`          | Bottom Left  | `B`                                   |
+| `B`          | Top Right    | `X`                                   |
+| `A`          | Bottom Right | `Y`                                   |
+
+Similarly for orientation `90`:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `X`          | Top Left     | `A`                                   |
+| `A`          | Bottom Left  | `B`                                   |
+| `Y`          | Top Right    | `X`                                   |
+| `B`          | Bottom Right | `Y`                                   |
+
+and orientation `270`:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `B`          | Top Left     | `A`                                   |
+| `Y`          | Bottom Left  | `B`                                   |
+| `A`          | Top Right    | `X`                                   |
+| `X`          | Bottom Right | `Y`                                   |
+
+### Playback Screen
 
 The first time the service runs, immediately after its installation,
-it will show the following screen:
+it will show the following "Playback Screen":
 
-![Playback mode after setup](imgs/playback_mode_after_setup.png)
+![Playback screen after setup](imgs/playback_screen_after_setup.png)
 
 After selecting a directory or file to play,
-the playback view will be similar to the following:
+the "Playback Screen" will be similar to the following:
 
-![Playback mode after open](imgs/playback_mode_after_open.png)
+![Playback screen after open](imgs/playback_screen_after_open.png)
 
 The UI shows:
 
@@ -269,47 +304,81 @@ it is possible to select what UI elements are shown or hidden.
 For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
-![Playback mode after open](imgs/playback_mode_no_side_icons.png)
+![Playback screen after open](imgs/playback_screen_no_side_icons.png)
 
 #### Buttons
 
-The default actions for the four buttons of the hat while the "Playback mode"
-screen is displayed are:
+The default actions for the four buttons of the hat
+while the "Playback Screen" is displayed are:
 
-| Button | Short Click  | Long/Hold Click |
-|--------|--------------|-----------------|
-| `A`    | Play/pause   | Open the menu   |
-| `B`    | Next track   | Previous track  |
-| `X`    | Volume up    | Seek forward    |
-| `Y`    | Volume down  | Seek backward   |
+| Button Location | Short Press  | Long/Hold Press |
+|-----------------|--------------|-----------------|
+| Top left        | Play/pause   | Open the menu   |
+| Bottom left     | Next track   | Previous track  |
+| Top right       | Volume up    | Seek forward    |
+| Bottom right    | Volume down  | Seek backward   |
 
-### Menu Mode
+### Menu Screen
 
-The Main menu is:
+The Main menu screen is:
 
 ![Main menu](imgs/main_menu.png)
 
-Selecting the "Library" item, the music library directory
-can be navigated:
+Pressing the Top Left button will go back to the "Playback Screen".
+In general, the Top Left button acts
+as a "back one level" or "cancel" button,
+no matter the nesting level of the menu currently displayed.
+
+Pressing the Top or Bottom Right buttons will cycle through
+the various menu items upwards or downwards
+(with wrap-around at top and bottom).
+
+Menu items with a `>` on the right can be highlighted and then selected
+by pressing the Bottom Left button: the corresponding sub-menu
+or choices will be displayed.
+
+Menu items with a square box on the right represent a boolean value
+(full box for `true`, empty box for `false`):
+highlighting and selecting will toggle it.
+
+#### Library Menu
+
+Selecting the "Library" item in the Main menu enters
+the browser of the music library directory:
 
 ![Library menu 1](imgs/library_menu_1.png)
 
 ![Library menu 2](imgs/library_menu_2.png)
 
-Selecting "Play this folder" or a selecting a file
-will regenerate the current playlist and return to the "Playback mode" view.
+Selecting the "Play this folder" item
+(or a selecting a single file)
+regenerates the current playlist, adding the appropriate file(s),
+possibly recursively inspecting subdirectories of the selected directory,
+and returns to the "Playback Screen" view, starting the playback.
+
+#### Settings Menu
+
+TBA
+
+#### System Menu
+
+TBA
+
+#### About Mocassino Menu
+
+TBA
 
 #### Buttons
 
-The default actions for the four buttons of the hat while the "Menu mode"
-screen is displayed are:
+The default actions for the four buttons of the hat
+while the "Menu Screen" is displayed are:
 
-| Button | Short Click    | Long/Hold Click |
-|--------|----------------|-----------------|
-| `A`    | Back one level | (None)          |
-| `B`    | Select         | (None)          |
-| `X`    | Up             | Select          |
-| `Y`    | Down           | Select          |
+| Button Location | Short Press    | Long/Hold Press |
+|-----------------|----------------|-----------------|
+| Top left        | Back one level | (None)          |
+| Bottom left     | Select         | (None)          |
+| Top right       | Up             | Select          |
+| Bottom right    | Down           | Select          |
 
 ### Configuration Files
 
