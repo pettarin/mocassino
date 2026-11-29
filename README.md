@@ -285,9 +285,24 @@ screen is displayed are:
 
 ### Menu Mode
 
-TODO add screenshots here
+The Main menu is:
 
-The default actions for the four buttons of the hat are:
+![Main menu](imgs/main_menu.png)
+
+Selecting the "Library" item, the music library directory
+can be navigated:
+
+![Library menu 1](imgs/library_menu_1.png)
+
+![Library menu 2](imgs/library_menu_2.png)
+
+Selecting "Play this folder" or a selecting a file
+will regenerate the current playlist and return to the "Playback mode" view.
+
+#### Buttons
+
+The default actions for the four buttons of the hat while the "Menu mode"
+screen is displayed are:
 
 | Button | Short Click    | Long/Hold Click |
 |--------|----------------|-----------------|
