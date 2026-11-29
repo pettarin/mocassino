@@ -67,7 +67,9 @@ the Tk-based simulator, starting it with:
 (mocassino_dev) $ mocassino --simulator run --foreground
 ```
 
-TODO: add here a screenshot of the simulator
+will show a window similar to the one in the next screenshot:
+
+![Simulator](../imgs/simulator.png)
 
 The
 [CLI Usage](cli/INDEX.md)
