@@ -199,8 +199,7 @@ sudo bash install.sh --uninstall
 [INFO] Option --uninstall specified: exit without installing service mocassino
 ```
 
-
-### Developers And Advanced Users
+### Manual Installation (Developers And Advanced Users)
 
 `mocassino` is published on PyPI as the same-name package
 [mocassino](https://pypi.org/project/mocassino/).
@@ -212,7 +211,13 @@ See the
 documentation for the details.
 
 
-## Usage
+## GUI Usage
+
+> [!TIP]
+> This section summarizes the main points of the full
+> [GUI Usage](https://github.com/pettarin/mocassino/blob/main/docs/gui/INDEX.md)
+> guide: please refer to the latter for a more comprehensive description
+> of the GUI of `mocassino`.
 
 The installation script installs `mocassino` as a `systemd` service,
 which is started automatically when the device boots up
@@ -220,14 +225,6 @@ which is started automatically when the device boots up
 
 The MOC server is started automatically by `mocassino`,
 if it is not already running.
-
-By default, on startup `mocassino` restores
-both the playback state and volume as they were saved
-the last time the service ran,
-but this behavior can be changed in the `Settings > Startup` menu,
-for instance always opening the music library browser,
-pausing the playback, and setting a default volume level on startup.
-See below for details.
 
 ### Buttons
 
@@ -255,23 +252,7 @@ the following mapping takes place:
 | `B`          | Top Right    | `X`                                   |
 | `A`          | Bottom Right | `Y`                                   |
 
-Similarly for orientation `90`:
-
-| Button Label | Location     | Acts As Button ... In Orientation `0` |
-|--------------|--------------|---------------------------------------|
-| `X`          | Top Left     | `A`                                   |
-| `A`          | Bottom Left  | `B`                                   |
-| `Y`          | Top Right    | `X`                                   |
-| `B`          | Bottom Right | `Y`                                   |
-
-and orientation `270`:
-
-| Button Label | Location     | Acts As Button ... In Orientation `0` |
-|--------------|--------------|---------------------------------------|
-| `B`          | Top Left     | `A`                                   |
-| `Y`          | Bottom Left  | `B`                                   |
-| `A`          | Top Right    | `X`                                   |
-| `X`          | Bottom Right | `Y`                                   |
+Similarly for orientations `90` and `270`.
 
 ### Playback Screen
 
@@ -286,39 +267,12 @@ the "Playback Screen" will be similar to the following:
 
 ![Playback screen after open](imgs/playback_screen_after_open.png)
 
-The elements of the UI are:
-
-- on each of the four corners of the display
-  the icon of the action triggered by the corresponding button
-  (short press inwards, long/hold press outwards);
-- on the left side of the display, the playlist progress bar;
-- on the right side of the display, the volume bar;
-- in the central part of the display, top to bottom,
-  the author, title, and album of the current audio file;
-- on the bottom part of the display:
-  - a playback progress bar of the current audio file;
-  - the elapsed and total time
-    (or the remaining time, depending on the current settings)
-    of the current audio file;
-  - a play/pause/stop icon representing the current playback state.
-
 In the `Settings > Display > UI Elements` menu
 it is possible to select what UI elements are shown or hidden.
 For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
 ![Playback screen after open](imgs/playback_screen_no_side_icons.png)
-
-> [!NOTE]
-> The author, title and album cannot be hidden
-> in the current implementation.
-
-> [!NOTE]
-> When the side icons are hidden, also the playlist progress bar
-> and the volume bar are automatically hidden.
->
-> On the other hand, the playlist progress bar and/or the volume bar
-> can be hidden while the side icons are still shown.
 
 #### Buttons
 
@@ -359,7 +313,7 @@ highlighting it (Top/Bottom Right buttons)
 and selecting it (Bottom Left button)
 will toggle the boolean value.
 
-#### Library Menu
+### Library Menu
 
 Selecting the "Library" submenu in the "Main" menu enters
 the browser of the music library directory,
@@ -385,38 +339,17 @@ and returns to the "Playback Screen" view, starting the playback.
 The above screenshots shows a music library
 organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
-#### Settings Menu
-
-The `Settings` menu has the following submenus:
+### Settings Menu
 
 ![Settings menu](imgs/settings_menu.png)
 
-- `Settings > Display` Menu
-- `Settings > Playback` Menu
-- `Settings > Run` Menu
-- `Settings > Startup` Menu
-- `Settings > Reset all settings` Menu
-
 #### System Menu
-
-The `System` menu has the following submenus:
 
 ![System menu](imgs/system_menu.png)
 
-- `System > Restart service` Menu
-- `System > Reboot` Menu
-- `System > Shutdown` Menu
-
 #### About Mocassino Menu
 
-The `About Mocassino` menu has the following items and submenus:
-
 ![About mocassino menu](imgs/about_mocassino_menu.png)
-
-- An item showing the current version of `mocassino`
-- `About > Host` Menu
-- `About > OS` Menu
-- `About > Python` Menu
 
 #### Buttons
 
@@ -430,7 +363,8 @@ while the "Menu Screen" is displayed are:
 | Top right       | Up             | Select          |
 | Bottom right    | Down           | Select          |
 
-### Configuration Files
+
+## Configuration Files
 
 The permanent settings are stored in the file located at
 `/opt/mocassino/run/.config/mocassino/configuration.yaml`,
@@ -445,7 +379,8 @@ an example of which can be found at
 [res/configuration/state.yaml](https://github.com/pettarin/mocassino/blob/main/res/configuration/state.yaml).
 Regular users do not need to alter this file.
 
-### CLI Usage
+
+## CLI Usage
 
 The
 [CLI Usage](https://github.com/pettarin/mocassino/blob/main/docs/cli/INDEX.md)

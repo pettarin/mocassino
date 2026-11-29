@@ -1,0 +1,218 @@
+# GUI Usage
+
+The installation script installs `mocassino` as a `systemd` service,
+which is started automatically when the device boots up
+(and immediately after its installation).
+
+The MOC server is started automatically by `mocassino`,
+if it is not already running.
+
+By default, on startup `mocassino` restores
+both the playback state and volume as they were saved
+the last time the service ran,
+but this behavior can be changed in the `Settings > Startup` menu,
+for instance always opening the music library browser,
+pausing the playback, and setting a default volume level on startup.
+See below for details.
+
+## Buttons
+
+TODO: add here a photograph of the actual device running mocassino
+
+With the default display orientation `0`,
+the four buttons are located as described in the following table:
+
+| Button Label | Location     |
+|--------------|--------------|
+| `A`          | Top Left     |
+| `B`          | Bottom Left  |
+| `X`          | Top Right    |
+| `Y`          | Bottom Right |
+
+When a different orientation is selected, the actions
+are attached to the location of the button with respect to the display.
+For instance, when orientation `180` is selected,
+the following mapping takes place:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `Y`          | Top Left     | `A`                                   |
+| `X`          | Bottom Left  | `B`                                   |
+| `B`          | Top Right    | `X`                                   |
+| `A`          | Bottom Right | `Y`                                   |
+
+Similarly for orientation `90`:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `X`          | Top Left     | `A`                                   |
+| `A`          | Bottom Left  | `B`                                   |
+| `Y`          | Top Right    | `X`                                   |
+| `B`          | Bottom Right | `Y`                                   |
+
+and orientation `270`:
+
+| Button Label | Location     | Acts As Button ... In Orientation `0` |
+|--------------|--------------|---------------------------------------|
+| `B`          | Top Left     | `A`                                   |
+| `Y`          | Bottom Left  | `B`                                   |
+| `A`          | Top Right    | `X`                                   |
+| `X`          | Bottom Right | `Y`                                   |
+
+### Playback Screen
+
+The first time the service runs, immediately after its installation,
+it shows the following "Playback Screen":
+
+![Playback screen after setup](../../imgs/playback_screen_after_setup.png)
+
+After selecting a directory or file to play
+(see Section "Library Menu" below for the details),
+the "Playback Screen" will be similar to the following:
+
+![Playback screen after open](../../imgs/playback_screen_after_open.png)
+
+The elements of the UI are:
+
+- on each of the four corners of the display
+  the icon of the action triggered by the corresponding button
+  (short press inwards, long/hold press outwards);
+- on the left side of the display, the playlist progress bar;
+- on the right side of the display, the volume bar;
+- in the central part of the display, top to bottom,
+  the author, title, and album of the current audio file;
+- on the bottom part of the display:
+  - a playback progress bar of the current audio file;
+  - the elapsed and total time
+    (or the remaining time, depending on the current settings)
+    of the current audio file;
+  - a play/pause/stop icon representing the current playback state.
+
+In the `Settings > Display > UI Elements` menu
+it is possible to select what UI elements are shown or hidden.
+For example, the side icons at the corners, the playlist progress bar
+on the left, and the volume bar on the right can be hidden:
+
+![Playback screen after open](../../imgs/playback_screen_no_side_icons.png)
+
+> [!NOTE]
+> The author, title and album cannot be hidden
+> in the current implementation.
+
+> [!NOTE]
+> When the side icons are hidden, also the playlist progress bar
+> and the volume bar are automatically hidden.
+>
+> On the other hand, the playlist progress bar and/or the volume bar
+> can be hidden while the side icons are still shown.
+
+#### Buttons
+
+The default actions for the four buttons of the hat
+while the "Playback Screen" is displayed are:
+
+| Button Location | Short Press  | Long/Hold Press |
+|-----------------|--------------|-----------------|
+| Top left        | Play/pause   | Open the menu   |
+| Bottom left     | Next track   | Previous track  |
+| Top right       | Volume up    | Seek forward    |
+| Bottom right    | Volume down  | Seek backward   |
+
+### Menu Screen
+
+The "Main" menu screen is as shown by the next screenshot:
+
+![Main menu](../../imgs/main_menu.png)
+
+Pressing the Top Left button will go back to the "Playback Screen".
+In general, the Top Left button acts
+as a "back one level" or "cancel" button,
+no matter the nesting level of the menu currently displayed.
+
+Pressing the Top or Bottom Right buttons will cycle through
+the various menu items upwards or downwards
+(with wrap-around at top and bottom),
+highlighting the current item.
+
+Menu items with a `>` on the right can be highlighted
+(with Top/Bottom Right buttons, as explained in the previous paragraph)
+and then selected by pressing the Bottom Left button:
+the corresponding submenu or choices will be displayed.
+
+Menu items with a square box on the right represent a boolean value
+(full box for `true`, empty box for `false`):
+highlighting it (Top/Bottom Right buttons)
+and selecting it (Bottom Left button)
+will toggle the boolean value.
+
+#### Library Menu
+
+Selecting the "Library" submenu in the "Main" menu enters
+the browser of the music library directory,
+showing all directories and files that are direct children
+of the it:
+
+![Library menu 1](../../imgs/library_menu_1.png)
+
+A directory can be highlighted and selected to enter it:
+
+![Library menu 2](../../imgs/library_menu_2.png)
+
+![Library menu 3](../../imgs/library_menu_3.png)
+
+![Library menu 4](../../imgs/library_menu_4.png)
+
+Selecting the "Play this folder" item
+(or a selecting a single file)
+regenerates the current playlist, adding the appropriate file(s),
+possibly recursively inspecting subdirectories of the selected directory,
+and returns to the "Playback Screen" view, starting the playback.
+
+The above screenshots shows a music library
+organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
+
+#### Settings Menu
+
+The `Settings` menu has the following submenus:
+
+![Settings menu](../../imgs/settings_menu.png)
+
+- `Settings > Display` Menu
+- `Settings > Playback` Menu
+- `Settings > Run` Menu
+- `Settings > Startup` Menu
+- `Settings > Reset all settings` Menu
+
+#### System Menu
+
+The `System` menu has the following submenus:
+
+![System menu](../../imgs/system_menu.png)
+
+- `System > Restart service` Menu
+- `System > Reboot` Menu
+- `System > Shutdown` Menu
+
+#### About Mocassino Menu
+
+The `About Mocassino` menu has the following items and submenus:
+
+![About mocassino menu](../../imgs/about_mocassino_menu.png)
+
+- An item showing the current version of `mocassino`
+- `About > Host` Menu
+- `About > OS` Menu
+- `About > Python` Menu
+
+#### Buttons
+
+The default actions for the four buttons of the hat
+while the "Menu Screen" is displayed are:
+
+| Button Location | Short Press    | Long/Hold Press |
+|-----------------|----------------|-----------------|
+| Top left        | Back one level | (None)          |
+| Bottom left     | Select         | (None)          |
+| Top right       | Up             | Select          |
+| Bottom right    | Down           | Select          |
+
