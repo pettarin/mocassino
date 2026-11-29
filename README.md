@@ -374,6 +374,8 @@ A directory can be highlighted and selected to enter it:
 
 ![Library menu 3](imgs/library_menu_3.png)
 
+![Library menu 4](imgs/library_menu_4.png)
+
 Selecting the "Play this folder" item
 (or a selecting a single file)
 regenerates the current playlist, adding the appropriate file(s),
