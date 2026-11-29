@@ -93,7 +93,7 @@ it is possible to select what UI elements are shown or hidden.
 For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
-![Playback screen after open](../../imgs/playback_screen_no_side_icons.png)
+![Playback screen without side icons](../../imgs/playback_screen_no_side_icons.png)
 
 > [!NOTE]
 > The author, title and album cannot be hidden
@@ -157,9 +157,7 @@ of the it:
 A directory can be highlighted and selected to enter it:
 
 ![Library menu 2](../../imgs/library_menu_2.png)
-
 ![Library menu 3](../../imgs/library_menu_3.png)
-
 ![Library menu 4](../../imgs/library_menu_4.png)
 
 Selecting the "Play this folder" item

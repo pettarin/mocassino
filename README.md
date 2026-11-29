@@ -272,7 +272,7 @@ it is possible to select what UI elements are shown or hidden.
 For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
-![Playback screen after open](imgs/playback_screen_no_side_icons.png)
+![Playback screen without side icons](imgs/playback_screen_no_side_icons.png)
 
 #### Buttons
 
@@ -325,9 +325,7 @@ of the it:
 A directory can be highlighted and selected to enter it:
 
 ![Library menu 2](imgs/library_menu_2.png)
-
 ![Library menu 3](imgs/library_menu_3.png)
-
 ![Library menu 4](imgs/library_menu_4.png)
 
 Selecting the "Play this folder" item
@@ -343,34 +341,46 @@ organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 ![Settings menu](imgs/settings_menu.png)
 
+Submenus (first level only):
+
 ![Settings > Display menu](imgs/display_menu.png)
-
 ![Settings > Playback menu](imgs/playback_menu.png)
-
 ![Settings > Run menu](imgs/run_menu.png)
-
 ![Settings > Startup menu](imgs/startup_menu.png)
-
 ![Settings > Reset all settings menu](imgs/reset_all_settings_menu_confirmation.png)
+
+Examples of different UI elements shown/hidden:
+
+![Settings > Display > UI elements menu with all elements shown](imgs/ui_elements_menu_all.png)
+![Settings > Display > UI elements menu with all elements shown, corresponding screen](imgs/ui_elements_menu_all_screen.png)
+
+![Settings > Display > UI elements menu with no side bars shown](imgs/ui_elements_menu_no_side_bars.png)
+![Settings > Display > UI elements menu with no side bars shown, corresponding screen](imgs/ui_elements_menu_no_side_bars_screen.png)
+
+![Settings > Display > UI elements menu with no side bars nor timers shown](imgs/ui_elements_menu_no_side_bars_no_timers.png)
+![Settings > Display > UI elements menu with no side bars nor timers shown, corresponding screen](imgs/ui_elements_menu_no_side_bars_no_timers_screen.png)
+
+![Settings > Display > UI elements menu with only timers shown](imgs/ui_elements_menu_only_timers.png)
+![Settings > Display > UI elements menu with only timers shown, corresponding screen](imgs/ui_elements_menu_only_timers_screen.png)
 
 #### System Menu
 
 ![System menu](imgs/system_menu.png)
 
+Submenus (first level only):
+
 ![System > Restart service menu](imgs/restart_service_menu_confirmation.png)
-
 ![System > Reboot menu](imgs/reboot_menu_confirmation.png)
-
 ![System > Shutdown menu](imgs/shutdown_menu_confirmation.png)
 
 #### About Mocassino Menu
 
 ![About mocassino menu](imgs/about_mocassino_menu.png)
 
+Submenus:
+
 ![About mocassino > Host menu](imgs/host_menu.png)
-
 ![About mocassino > OS menu](imgs/os_menu.png)
-
 ![About mocassino > Python menu](imgs/python_menu.png)
 
 #### Buttons
