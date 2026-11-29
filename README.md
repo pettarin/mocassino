@@ -349,9 +349,9 @@ organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 ![Settings > Run menu](imgs/run_menu.png)
 
-![Settings > Startup menu](imgs/run_menu.png)
+![Settings > Startup menu](imgs/startup_menu.png)
 
-![Settings > Reset all settings menu](imgs/reset_all_settings_menu.png)
+![Settings > Reset all settings menu](imgs/reset_all_settings_menu_confirmation.png)
 
 #### System Menu
 
