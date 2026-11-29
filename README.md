@@ -287,8 +287,8 @@ the "Playback Screen" will be similar to the following:
 
 The UI shows:
 
-- on each of the corners of the display
-  the icon of the action triggered by each button
+- on each of the four corners of the display
+  the icon of the action triggered by the corresponding button
   (short press inwards, long/hold press outwards);
 - a playlist progress bar on the left side of the display;
 - a volume bar on the right side of the display;
@@ -296,7 +296,9 @@ The UI shows:
   featured prominently in the central part of the display;
 - on the bottom part:
   - a playback progress bar of the current audio file;
-  - the elapsed and total time of the current audio file;
+  - the elapsed and total time
+    (or the remaining time, depending on the current settings)
+    of the current audio file;
   - a play/pause/stop icon representing the current playback state.
 
 In the `Settings > Display > UI Elements` menu
@@ -305,6 +307,10 @@ For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
 ![Playback screen after open](imgs/playback_screen_no_side_icons.png)
+
+> [!NOTE]
+> The author, title and album cannot be hidden
+> in the current implementation.
 
 #### Buttons
 
@@ -320,7 +326,7 @@ while the "Playback Screen" is displayed are:
 
 ### Menu Screen
 
-The Main menu screen is:
+The "Main" menu screen is as shown by the next screenshot:
 
 ![Main menu](imgs/main_menu.png)
 
@@ -343,7 +349,7 @@ highlighting and selecting will toggle it.
 
 #### Library Menu
 
-Selecting the "Library" item in the Main menu enters
+Selecting the "Library" submenu in the "Main" menu enters
 the browser of the music library directory:
 
 ![Library menu 1](imgs/library_menu_1.png)
@@ -358,15 +364,36 @@ and returns to the "Playback Screen" view, starting the playback.
 
 #### Settings Menu
 
-TBA
+The `Settings` menu has the following submenus:
+
+![Settings menu](imgs/settings_menu.png)
+
+- `Settings > Display` Menu
+- `Settings > Playback` Menu
+- `Settings > Run` Menu
+- `Settings > Startup` Menu
+- `Settings > Reset all settings` Menu
 
 #### System Menu
 
-TBA
+The `System` menu has the following submenus:
+
+![System menu](imgs/system_menu.png)
+
+- `System > Restart service` Menu
+- `System > Reboot` Menu
+- `System > Shutdown` Menu
 
 #### About Mocassino Menu
 
-TBA
+The `About Mocassino` menu has the following items and submenus:
+
+![About mocassino menu](imgs/about_mocassino_menu.png)
+
+- An item showing the current version of `mocassino`
+- `About > Host` Menu
+- `About > OS` Menu
+- `About > Python` Menu
 
 #### Buttons
 
