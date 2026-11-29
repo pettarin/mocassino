@@ -345,22 +345,30 @@ no matter the nesting level of the menu currently displayed.
 
 Pressing the Top or Bottom Right buttons will cycle through
 the various menu items upwards or downwards
-(with wrap-around at top and bottom).
+(with wrap-around at top and bottom),
+highlighting the current item.
 
-Menu items with a `>` on the right can be highlighted and then selected
-by pressing the Bottom Left button: the corresponding sub-menu
-or choices will be displayed.
+Menu items with a `>` on the right can be highlighted
+(with Top/Bottom Right buttons, as explained in the previous paragraph)
+and then selected by pressing the Bottom Left button:
+the corresponding submenu or choices will be displayed.
 
 Menu items with a square box on the right represent a boolean value
 (full box for `true`, empty box for `false`):
-highlighting and selecting will toggle it.
+highlighting it (Top/Bottom Right buttons)
+and selecting it (Bottom Left button)
+will toggle the boolean value.
 
 #### Library Menu
 
 Selecting the "Library" submenu in the "Main" menu enters
-the browser of the music library directory:
+the browser of the music library directory,
+showing all directories and files that are direct children
+of the it:
 
 ![Library menu 1](imgs/library_menu_1.png)
+
+A directory can be highlighted and selected to enter it:
 
 ![Library menu 2](imgs/library_menu_2.png)
 
@@ -371,6 +379,9 @@ Selecting the "Play this folder" item
 regenerates the current playlist, adding the appropriate file(s),
 possibly recursively inspecting subdirectories of the selected directory,
 and returns to the "Playback Screen" view, starting the playback.
+
+The above screenshots shows a music library
+organized in a tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 #### Settings Menu
 
