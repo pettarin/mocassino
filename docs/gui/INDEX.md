@@ -180,16 +180,26 @@ The `Settings` menu has the following submenus:
 ![Settings > Display menu](../../imgs/display_menu.png)
 ![Settings > Display > Brightness menu](../../imgs/brightness_menu.png)
 ![Settings > Display > Colors menu](../../imgs/colors_menu.png)
+![Settings > Display > Colors > Accented menu](../../imgs/accented_menu.png)
 ![Settings > Display > Orientation menu](../../imgs/orientation_menu.png)
 ![Settings > Display > Timeout menu](../../imgs/timeout_menu.png)
 ![Settings > Display > UI elements menu](../../imgs/ui_elements_menu.png)
 ![Settings > Display > UI elements > Right timer value menu](../../imgs/right_timer_value_menu.png)
 
 ![Settings > Playback menu](../../imgs/playback_menu.png)
+![Settings > Playback > Seek step menu](../../imgs/seek_step_menu.png)
+![Settings > Playback > Volume default menu](../../imgs/volume_default_menu.png)
+![Settings > Playback > Volume step menu](../../imgs/volume_step_menu.png)
 
 ![Settings > Run menu](../../imgs/run_menu.png)
+![Settings > Run > MOC state on exit menu](../../imgs/moc_state_on_exit_menu.png)
+![Settings > Run > Refresh delay menu](../../imgs/refresh_delay_menu.png)
+![Settings > Run > Save state menu](../../imgs/save_state_menu.png)
 
 ![Settings > Startup menu](../../imgs/startup_menu.png)
+![Settings > Startup > Playlist menu](../../imgs/startup_playlist_menu.png)
+![Settings > Startup > State menu](../../imgs/startup_state_menu.png)
+![Settings > Startup > Volume menu](../../imgs/startup_volume_menu.png)
 
 ![Settings > Reset all settings menu](../../imgs/reset_all_settings_menu_confirmation.png)
 
