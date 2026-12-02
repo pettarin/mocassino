@@ -488,5 +488,5 @@ without a particular reason.
 But, in retrospective, one can surely argue that
 `mocassino` integrates with
 [MOC](https://moc.daper.net/)
-seamlessly, like a moccasin.
+like a moccasin.
 
