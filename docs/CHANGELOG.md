@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
 
 ## [1.0.0] - 2026-12-02
 
+### Added
+
+- Document the configuration and state files
+
 ### Changed
 
 - Version bump to `1.0.0` for the first public release
