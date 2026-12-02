@@ -3,7 +3,8 @@
 The CLI tool `mocassino` is installed together with the package,
 in the virtual environment where the package is installed.
 
-```text
+```bash
+mocassino --help
 Usage: mocassino [OPTIONS] COMMAND [ARGS]...
 
   Lightweight audio player based on MOC for Pirate Audio hats.
@@ -36,12 +37,13 @@ Options:
   --help                          Show this message and exit.
 
 Commands:
-  configuration  Print the effective configuration, in YAML format.
+  configuration  Print the effective configuration, in YAML format, or...
   run            Run the service.
   version        Print the version and exit.
 ```
 
-The options above are global: they go before the command, and are shared by all the commands
+The options above are global: they go before the command,
+and are shared by all the commands
 (e.g., `mocassino --verbose --simulator run --foreground`).
 The options of a command go after it.
 
@@ -53,10 +55,22 @@ The options of a command go after it.
 Run the service: handle the buttons, pilot the display,
 and send the playback commands to MOC.
 
-```text
+```bash
+mocassino run --help
+
 Usage: mocassino run [OPTIONS]
 
   Run the service.
+
+  A configuration file that is not valid is moved to a backup next to it, and
+  replaced with one with the default values, so that the service can start.
+
+  The SIGINT and SIGTERM signals stop the service. The signals in the
+  configuration make it save a screenshot of the display (by default, SIGUSR1:
+  e.g., "killall -USR1 mocassino"), and start and stop saving one at each step
+  of its main loop (by default, SIGTTIN and SIGTTOU). The other signals that
+  can be configured for that (by default, SIGUSR2) do nothing; none of them
+  does anything, if the configuration says not to save screenshots on signals.
 
 Options:
   -b, --background / -f, --foreground
@@ -68,20 +82,17 @@ Options:
 
 Before starting, the command checks that the configuration is valid,
 that the music root directory exists, and that `mocp` can be found:
-if not, it prints the error and exits.
+if not, it prints an error and exits.
 
 When it starts, the service starts the MOC server, if it is not already running,
-and sets the MOC volume to the one saved in the state file or, if there is none,
-to `playback.volume_default`.
-
-> [!NOTE]
-> MOC does not report its volume to command line clients,
-> so `mocassino` keeps track of the volume by itself,
-> and saves it in its state file.
+and sets the playback state and volume depending on the configuration settings
+`startup.state` and `startup.volume` (see below).
+If there is not state file saved, `playback.volume_default` is used.
 
 #### Background And Foreground
 
-With `-b / --background`, the command prints the identifier of the process running the service, and returns:
+With `-b / --background`, the command prints the identifier of the process
+running the service, and returns:
 
 ```bash
 $ mocassino run
@@ -101,6 +112,73 @@ To stop the service, send it the `SIGTERM` signal:
 $ kill 15875
 ```
 
+With `-f / --foreground`, the service stays attached to the terminal,
+where it writes its log messages, until `Ctrl+C` is pressed.
+
+When neither option is given,
+the `run.mode` setting of the configuration file decides:
+it is `background` by default; but on a PC, where the simulator is typically used,
+it can be set to `foreground` to always run in foreground.
+
+#### Running Without The Hardware
+
+The buttons and the display can be replaced independently, with the global options:
+
+| Option             | Value         | Meaning                                       |
+|--------------------|---------------|-----------------------------------------------|
+| `--buttons-origin` | `pirateaudio` | The buttons of the Pirate Audio hat (default) |
+| `--buttons-origin` | `gpio`        | Synonym of `pirateaudio`                      |
+| `--buttons-origin` | `simulator`   | The buttons of the simulator window           |
+| `--buttons-origin` | `none`        | No buttons                                    |
+| `--display-target` | `pirateaudio` | The display of the Pirate Audio hat (default) |
+| `--display-target` | `st7789`      | Synonym of `pirateaudio`                      |
+| `--display-target` | `simulator`   | The simulator window                          |
+| `--display-target` | `none`        | No display: no draw action is performed       |
+
+The buttons of the Pirate Audio hat are on the GPIO pins:
+
+- `A`: 5,
+- `B`: 6,
+- `X`: 16, and
+- `Y`: 24.
+
+> [!WARNING]
+> Boards made before 23 January 2020 have `Y` on pin 20.
+> As the board cannot tell which, `Y` is read on both pins: on the later boards,
+> pin 20 is used by the audio and cannot be read, so only pin 24 is;
+> on the earlier ones, pin 24 is not connected, so it never reports a press.
+> If `Y` cannot be read on either pin, the service stops with an error.
+
+The `--simulator` option selects the `simulator` value
+for both options `--buttons-origin` and `--display-target`.
+For instance:
+
+```bash
+$ mocassino --simulator --library-directory-path ~/music run --foreground
+```
+
+will show the Tk-based simulator,
+a window showing the display (magnified) and the four buttons:
+
+![Simulator](../../imgs/simulator.png)
+
+In the simulator window:
+
+- click a button for a short press,
+  or keep it pressed for a long press and for the hold presses,
+  which repeat until it is released;
+- alternatively, type `a`, `b`, `x`, or `y` for a short press,
+  and `A`, `B`, `X`, or `Y` for a long press;
+- or use the arrow keys: left for `A`, right for `B`, up for `X`,
+  and down for `Y`, for a short press, and together with `Shift`
+  for a long press;
+- close the window to stop the service.
+
+> [!NOTE]
+> When running in the simulator, certain commands have no effect
+> and a log message is printed instead: they are
+> `Restart Service`, `Reboot` and `Shut down`.
+
 #### Saving A Screenshot
 
 To save a screenshot of what the display shows, send the running service
@@ -112,11 +190,12 @@ Its process is named `mocassino`, so `killall` finds it:
 $ killall -USR1 mocassino
 
 # when the service has been installed with the installer script
-$ sudo killall -USR1 mocassino
+$ sudo killall -u mocassino -USR1 mocassino
 ```
 
 The screenshot is saved within the refresh delay (`run.refresh_delay`),
-or once `screenshot.minimum_delay` seconds have passed since the screenshot before it,
+or once `screenshot.minimum_delay` seconds have passed
+since the screenshot before it,
 as a PNG file of 240 x 240 pixels, named after the current date and time,
 in the directory set by `screenshot.output_directory_path`
 (e.g., `~/.screenshots/20261128090507.mocassino.png`).
@@ -124,7 +203,7 @@ The path of the file is written to the log.
 
 The screenshot is always upright, whatever the `display.orientation`,
 and it is saved even while the display is turned off by the `display.timeout`,
-showing what the display would show.
+showing what the display would show if not turned off.
 
 To save a screenshot at each step of the main loop of the service
 (i.e., at every refresh, and whenever a button is pressed),
@@ -133,9 +212,9 @@ send it the `SIGTTIN` signal (or the one set by `screenshot.signals.start`);
 to stop, send it the `SIGTTOU` signal (or the one set by `screenshot.signals.stop`):
 
 ```bash
-$ sudo killall -TTIN mocassino
+$ killall -TTIN mocassino
 # ... use the buttons ...
-$ sudo killall -TTOU mocassino
+$ killall -TTOU mocassino
 ```
 
 These screenshots are also numbered, from 1, in the order they are saved,
@@ -143,85 +222,26 @@ as several of them can be saved in the same second
 (e.g., `~/.screenshots/20261128090507.000001.mocassino.png`).
 For example, with `screenshot.minimum_delay` set to `5`,
 a screenshot is saved about every 5 seconds.
-The log says when the service starts and stops saving them, and how many it saved;
+The log says when the service starts and stops saving them,
+and how many it saved;
 the path of each file is only logged with `-v / --verbose`.
-If one of them cannot be saved, the service stops saving them.
+If one of them cannot be saved (e.g., because the device ran out of space),
+the service stops saving them.
 
 To make the service save a screenshot at each step from when it starts,
 without sending it a signal, set `screenshot.on_main_loop` to `true`.
+
+> [!WARNING]
+> Be careful about the space on the device when activating the
+> `screenshot.on_main_loop` option or when sending
+> the `screenshot.signal.start` signal!
 
 To make the service do nothing when it receives these signals,
 set `screenshot.on_signal` to `false`.
 
 > [!WARNING]
-> With the default settings, about one screenshot is saved every second,
-> until the service is told to stop, or it is stopped: mind the free space on the disk.
-
-> [!WARNING]
-> Do not use `systemctl kill --signal=SIGUSR1 mocassino` to send the signals:
-> they also reach the MOC server, which can be terminated by them.
-
-With `-f / --foreground`, the service stays attached to the terminal,
-where it writes its log messages, until `Ctrl+C` is pressed.
-
-When neither option is given, the `run.mode` setting of the configuration file decides.
-It is `background` by default; on a PC, where the simulator is typically used,
-it can be set to always run in foreground:
-
-```yaml
-run:
-  mode: foreground
-```
-
-#### Running Without The Hardware
-
-The buttons and the display can be replaced independently, with the global options:
-
-| Option | Value | Meaning |
-|---|---|---|
-| `--buttons-origin` | `pirateaudio` | The buttons of the Pirate Audio hat (default) |
-| `--buttons-origin` | `gpio` | Synonym of `pirateaudio` |
-| `--buttons-origin` | `simulator` | The buttons of the simulator window |
-| `--buttons-origin` | `none` | No buttons |
-| `--display-target` | `pirateaudio` | The display of the Pirate Audio hat (default) |
-| `--display-target` | `st7789` | Synonym of `pirateaudio` |
-| `--display-target` | `simulator` | The simulator window |
-| `--display-target` | `none` | No display: no draw action is performed |
-
-The buttons of the Pirate Audio hat are on the GPIO pins 5 (`A`), 6 (`B`), 16 (`X`), and 24 (`Y`),
-except that the boards made before 23 January 2020 have `Y` on pin 20.
-As the board cannot tell which, `Y` is read on both pins: on the later boards,
-pin 20 is used by the audio and cannot be read, so only pin 24 is;
-on the earlier ones, pin 24 is not connected, so it never reports a press.
-If `Y` cannot be read on either pin, the service stops with an error.
-
-The `--simulator` option selects the simulator for both.
-The simulator is a window showing the display, enlarged, and the four buttons:
-
-```bash
-$ mocassino --simulator --library-directory-path ~/music run --foreground
-```
-
-In the simulator window:
-
-- click a button for a short press,
-  or keep it pressed for a long press and for the hold presses, which repeat until it is released;
-- alternatively, type `a`, `b`, `x`, or `y` for a short press,
-  and `A`, `B`, `X`, or `Y` for a long press together with a single hold press;
-- or use the arrow keys: left for `A`, right for `B`, up for `X`, and down for `Y`,
-  for a short press; with `Shift`, for a long press together with a single hold press;
-- close the window to stop the service.
-
-With the simulator, `Reboot now` and `Shut down now` in the `System` menu never run
-`system.reboot_command` and `system.shutdown_command`,
-so that the development machine is not rebooted or shut down by mistake:
-the command is only logged, and the window goes dark as the display would,
-until the window is closed.
-Likewise, `Restart now` never runs `system.restart_service_command`:
-the command is only logged, with a warning, and nothing else happens.
-
-The simulator requires Tk (the `tkinter` module of the Python standard library),
-which is only loaded when the simulator is used.
+> Do not use `systemctl kill --signal=SIG... mocassino` to send the signals:
+> they also reach the MOC server, which will be terminated.
 
 
 ### `mocassino configuration`
@@ -233,7 +253,9 @@ The command uses the same global options of `mocassino run`,
 so it can be used to check what the service would run with
 (e.g., `mocassino --simulator configuration`).
 
-```text
+```bash
+mocassino configuration --help
+
 Usage: mocassino configuration [OPTIONS]
 
   Print the effective configuration, in YAML format, or write it to a file.
@@ -252,51 +274,14 @@ Options:
   --help                       Show this message and exit.
 ```
 
-With `-o / --output-file-path`, the configuration is written to a file instead of being printed.
-The value is optional: without it, the file is the default configuration file,
-`~/.config/mocassino/configuration.yaml`.
-If the file already exists, the command fails without touching it,
-unless `-y / --yes` is given too:
-
-```bash
-$ # write the effective configuration, with the simulator selected, to a file
-$ mocassino --simulator configuration -o /path/to/configuration.yaml
-Configuration written to '/path/to/configuration.yaml'
-
-$ # write the default values to the default configuration file, replacing it
-$ mocassino configuration --default -o -y
-
-$ # the same, with the simulator selected (e.g., on a PC)
-$ mocassino --simulator configuration --default -o -y
-```
-
-With the `--display-orientation` global option, the configuration printed or written
-has that `display.orientation`, whatever the configuration file says; it also applies with `--default`.
-Together with `-o`, it sets the orientation of the display for the next runs:
-
-```bash
-$ # turn what is shown on the display upside down, keeping the rest of the configuration
-$ mocassino --display-orientation 180 configuration -o -y
-```
-
-Likewise, with the `--display-brightness` global option, the configuration printed or written
-has that `display.brightness`, a value between `0.0` and `1.0`, whatever the configuration file says;
-it also applies with `--default`, and it can be given together with `--display-orientation`:
-
-```bash
-$ # dim the display to 60% for the next runs, keeping the rest of the configuration
-$ mocassino --display-brightness 0.6 configuration -o -y
-```
-
-With `--default`, it prints the default values instead,
-whatever the configuration file and the global options other than
-`--display-brightness`, `--display-orientation`,
-`-l / --library-directory-path`, and `--simulator` say.
+The option `--default` prints the default values
+instead of reading the actual configuration file
+located at `~/.config/mocassino/configuration.yaml`.
 It works even if the configuration file is not valid,
 and its output can be used as a starting point for a configuration file:
 
 ```bash
-$ mocassino configuration --default
+mocassino configuration --default
 buttons:
   button_map:
     menu:
@@ -338,7 +323,7 @@ display:
     show_timers: true
     show_volume_bar: true
 library:
-  directory_path: /home/pi
+  directory_path: /home/mocassino
 playback:
   seek_step: 10
   volume_default: 50
@@ -358,7 +343,7 @@ screenshot:
   minimum_delay: 1.0
   on_main_loop: false
   on_signal: true
-  output_directory_path: /home/pi/.screenshots
+  output_directory_path: /home/mocassino/.screenshots
   signals:
     single: USR1
     start: TTIN
@@ -385,6 +370,34 @@ system:
   - now
 ```
 
+The `-o / --output-file-path` option writes to file instead of printing
+to the standard output.
+The value is optional: without it, the file is the default configuration file
+located at `~/.config/mocassino/configuration.yaml`.
+If the file already exists, the command fails without changing it,
+unless the confirmation option `-y / --yes` is given too:
+
+```bash
+# write the effective configuration, with the simulator selected, to a file
+mocassino --simulator configuration -o /path/to/configuration.yaml
+Configuration written to '/path/to/configuration.yaml'
+
+# write the default values to the default configuration file, replacing it
+mocassino configuration --default -o -y
+```
+
+The global options `--display-brightness`,
+`--display-orientation`, `--library-directory-path`,
+`--simulator` can be combined with `--default` to override
+the value of the corresponding keys while keeping the default values
+for the remaining keys:
+
+```bash
+# write the default values to the default configuration file, replacing it,
+# but set "simulator" value for the keys "buttons.origin" and "display.target"
+# and "/music" value for the key "library.directory_path"
+mocassino --simulator configuration --library-directory-path /music  --default -o -y
+```
 
 ### `mocassino version`
 
@@ -392,7 +405,7 @@ Print the version and exit, as the `-V / --version` global option does:
 
 ```bash
 $ mocassino version
-mocassino, version 0.0.7
+mocassino, version 1.0.0
 ```
 
 
@@ -754,145 +767,3 @@ In the button map, the names of the buttons are then those of the corners
 With `90` and `270` the buttons of the hat end up above and below the display,
 not at its sides: the icons of the buttons are still drawn in the bands at the sides,
 near the corner of each button.
-
-
-## Menus
-
-The top level menu has the following items:
-
-- `Library`: browse the music root directory.
-  Each directory lists `Play this folder`, its subdirectories,
-  and its audio files (FLAC, MP3, OGG, and WAV).
-  Selecting `Play this folder` or an audio file
-  replaces the MOC playlist with it, and plays it.
-- `Settings`: change the settings of the running service.
-  A setting that is either on or off has a square on the right of its row:
-  solid when it is on, empty when it is off. Selecting the item changes it.
-  The new value is also saved in the configuration file,
-  so that it is kept when the service is started again.
-  - `Display`: the settings of the display.
-    - `Brightness (%)` (`display.brightness`): a menu with the brightnesses from `0` to `100`,
-      in steps of 5; the current one has the solid square.
-      The change is immediate; it is saved as a value between `0.0` and `1.0`.
-      At `0` the backlight is off, and the display is dark:
-      the brightness can be raised again from the same menu, without seeing it,
-      or by editing the configuration file.
-    - `Colors`: a menu with `Accented`, `Background`, `Muted`, `Normal`, `Track`, and `Reset all colors`;
-      the first five (`display.colors.accented`, etc.) are each a menu with the
-      [140 color names of CSS3](https://www.w3.org/TR/css-color-3/#svg-color),
-      ordered by hue (black, the grays, the whites, then reds, oranges, yellows, greens,
-      blues, purples, and pinks), with the `gray` spelling only (e.g., `darkgray`, not `darkgrey`).
-      Each name has a square filled with its color, with a black border, on the right;
-      the current one has `[X]` after its name.
-      A current color with no name (an HTML code, e.g., `#123456`) is shown first,
-      and it cannot be selected; a name spelled with `grey`, or an HTML code
-      with the color of a name (e.g., `#696969`), counts as that name (e.g., `dimgray`).
-      The change is immediate.
-      The last item, `Reset all colors`, asks for confirmation,
-      then sets the five colors back to their defaults, leaving the other settings as they are.
-    - `Orientation` (`display.orientation`): a menu with the four choices
-      `0`, `90`, `180`, and `270`; the current one has the solid square.
-      The change is immediate (see below).
-    - `Timeout (s)` (`display.timeout`): a menu with the choices `No timeout` (`0`),
-      `5`, `10`, `15`, `20`, `30`, `60`, `120`, and `300` seconds; the current one has the solid square.
-      The display is turned off when no button has been pressed for that long
-      (counting from the start of the service, at first), and not while the host shuts down.
-      A button press then only turns the display on again: the next one does what it does.
-      While the display is off, nothing is drawn, but MOC is still followed and the state saved.
-      The change is immediate.
-    - `UI elements`: what is shown in playback mode.
-      - `Right timer value` (`display.ui_elements.right_timer_value`): a menu with the choices
-        `End time` (`end_time`) and `Remaining time` (`remaining_time`);
-        the current one has the solid square.
-      - `Show playlist bar` (`display.ui_elements.show_playlist_bar`):
-        whether the playlist bar is shown, if the side icons are.
-      - `Show progress bar` (`display.ui_elements.show_progress_bar`):
-        whether the progress bar of the track is shown.
-      - `Show side icons` (`display.ui_elements.show_side_icons`):
-        whether the icons of the buttons are shown,
-        with the playlist and volume bars next to them.
-      - `Show timers` (`display.ui_elements.show_timers`):
-        whether the times of the track and the icon of the state of the playback are shown.
-      - `Show volume bar` (`display.ui_elements.show_volume_bar`):
-        whether the volume bar is shown, if the side icons are.
-  - `Playback`: the amount of each seek, the default volume, and the amount of each volume change.
-    The steps take effect immediately;
-    the default volume, the next time the service starts and uses it.
-    - `Seek step (s)` (`playback.seek_step`): a menu with the choices
-      `1`, `2`, `5`, `10`, `30`, and `60` seconds.
-    - `Volume default (%)` (`playback.volume_default`): a menu with the volumes from `0` to `100`,
-      in steps of 5; the current one has the solid square.
-    - `Volume step (%)` (`playback.volume_step`): a menu with the choices
-      `1`, `2`, `4`, `5`, and `10`.
-  - `Run`: the music root directory, what is done to MOC on exit,
-    how long the main loop waits before each refresh, and when the state is saved.
-    - `Library directory` (`library.directory_path`): choose the music root directory
-      among the directories of the host.
-      A menu is shown for the current music root directory, with `Use this folder` followed by
-      its subdirectories (or by `(no folders)`, if it has none); the hidden ones are not listed.
-      Select a subdirectory to open it, or go back one level to go up to the parent directory,
-      up to the root of the host (`/`), and then back to the `Run` menu.
-      `Use this folder` makes the directory being shown the music root directory,
-      without asking for confirmation: the `Library` menu shows it at once,
-      what is being played is left as it is, and the `Run` menu is shown again.
-      If the service is started with `-l / --library-directory-path`,
-      that option still takes precedence the next time the service starts.
-    - `MOC state on exit` (`run.moc_state_on_exit`): a menu with the four choices
-      `Do nothing`, `Pause`, `Quit`, and `Stop`; the current one has the solid square.
-      The choice applies when the service exits, after its state has been saved.
-    - `Refresh delay (s)` (`run.refresh_delay`): a menu with the choices
-      `0.25`, `0.5`, `0.75`, `1.0`, `1.5`, `2.0`, and `5.0` seconds;
-      the current one has the solid square. The change is immediate.
-    - `Save state`: when the state is saved to the state file; the changes are immediate.
-      - `On exit` (`run.save_state.on_exit`): whether it is saved when the service exits,
-        and before the host is rebooted or shut down.
-      - `On refresh` (`run.save_state.on_refresh`): whether it is saved at every refresh.
-        Turning it on asks for a confirmation (`Save on refresh?`, which says that enabling it
-        will write to disk/card a lot and it is not recommended, followed by `Cancel` and `Confirm`),
-        as the state file is then written about once a second during the playback
-        (e.g., on an SD card); turning it off does not.
-      - `On startup` (`run.save_state.on_startup`): whether it is saved when the service starts.
-      - `On state change` (`run.save_state.on_state_change`):
-        whether it is saved when the playback is paused, resumed, or stopped.
-      - `On track change` (`run.save_state.on_track_change`):
-        whether it is saved when the track changes.
-      - `On volume change` (`run.save_state.on_volume_change`):
-        whether it is saved when the volume changes.
-  - `Startup`: the settings of what the service does when it starts.
-    They take effect the next time the service starts.
-    - `Playlist` (`startup.playlist`): a menu with the three choices
-      `Open library`, `Use MOC state`, and `Use saved`; the current one has the solid square.
-    - `State` (`startup.state`): a menu with the four choices
-      `Pause`, `Play`, `Stop`, and `Use saved`; the current one has the solid square.
-    - `Volume` (`startup.volume`): a menu with the two choices
-      `Use default` and `Use saved`; the current one has the solid square.
-  - `Reset all settings`: asks for confirmation, then replaces the configuration file
-    with one holding all the default values, as `mocassino configuration --default` prints them;
-    the defaults of the settings take effect at once, the other values the next time
-    the service starts.
-    All the values are reset, not only those of the `Settings` menu
-    (e.g., `library.directory_path`, `system.reboot_command`, and `system.shutdown_command` too),
-    except that the simulator is kept for the buttons and for the display, if it is in use.
-- `System`: `Restart service`, `Reboot`, and `Shut down`.
-  `Restart service` asks for confirmation before running `system.restart_service_command`,
-  which restarts the service (by default, the `mocassino.service` unit of `systemd`):
-  the service exits as when it is stopped, saving the state if the settings say so.
-  If the command fails, the error is logged, and the player carries on.
-  `Reboot` and `Shut down` ask for confirmation
-  before running `system.reboot_command` and `system.shutdown_command`, respectively.
-  The display is turned off before the command is run,
-  and turned on again if the command fails.
-  With the simulator, the command is only logged, and never run.
-- `About mocassino`: show the version of the service (e.g., `mocassino 0.0.7`),
-  followed by three menus about what it runs on. Their items only show information.
-  - `Host`: the name (`Name`) and the IP address (`IP`) of the host;
-    if the host has no IP address, `IP: not available` is shown.
-  - `OS`: the release of the kernel of the host (`Kernel`), as `uname -r` prints it
-    (e.g., `Kernel: 6.12.47+rpt-rpi-v8`), the type of the machine (e.g., `Machine: aarch64`),
-    and the name of the system (e.g., `System: Linux`).
-  - `Python`: the version of Python running the service (e.g., `Python 3.13.1`),
-    followed by the packages installed in its environment, each with its version
-    (e.g., `pillow 13.0.0`), in alphabetical order, ignoring the case.
-
-To leave the top level menu and go back to the playback, press the back button
-(`A`, with the default button map).
