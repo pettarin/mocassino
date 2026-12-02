@@ -411,12 +411,18 @@ an example of which can be found at
 [res/configuration/configuration.yaml](https://github.com/pettarin/mocassino/blob/main/res/configuration/configuration.yaml).
 Most of the settings can be changed directly through the service menus,
 thus not requiring a local or SSH connection to the device running `mocassino`.
+See
+[this document](https://github.com/pettarin/mocassino/blob/main/docs/CONFIGURATION_FILE.md)
+for the details.
 
 The state of the player is stored in the file located at
 `/opt/mocassino/run/.config/mocassino/state.yaml` file,
 an example of which can be found at
 [res/configuration/state.yaml](https://github.com/pettarin/mocassino/blob/main/res/configuration/state.yaml).
 Regular users do not need to alter this file.
+See
+[this document](https://github.com/pettarin/mocassino/blob/main/docs/STATE_FILE.md)
+for the details.
 
 
 ## CLI Usage
