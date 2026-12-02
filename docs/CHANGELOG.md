@@ -8,7 +8,12 @@ All notable changes to this project will be documented in this file.
 > and this project adheres to
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.12] - To be released
+## [1.0.0] - 2026-12-02
+
+### Changed
+
+- Version bump to `1.0.0` for the first public release
+- Updated documentation
 
 
 ## [0.0.11] - 2026-11-30
