@@ -192,6 +192,9 @@ which is created if it does not exist.
 The other values of the file are kept, but the file is written again
 as a whole and the comments in it are lost.
 
+For the details of the state file, see
+[this document](STATE_FILE.md).
+
 ### Button Map
 
 The four buttons of the Pirate Audio hat are

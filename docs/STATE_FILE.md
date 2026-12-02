@@ -36,7 +36,8 @@ the directory and the file are `null`, and the position is `0`.
 
 ## When The State Is Saved
 
-When the state is saved is set in `run.save_state` in the configuration file,
+When the state is saved is set in `run.save_state` in the configuration file
+(see [this document](CONFIGURATION_FILE.md)),
 or from the `Run` > `Save state` menu of the `Settings`:
 
 | Key                               | Default | The state is saved                                                                               |

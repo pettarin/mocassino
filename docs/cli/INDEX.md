@@ -173,6 +173,10 @@ system:
   - now
 ```
 
+See
+[this document](../CONFIGURATION_FILE.md)
+for a detailed explanation of the semantics of each key.
+
 The `-o / --output-file-path` option writes to file instead of printing
 to the standard output.
 The value is optional: without it, the file is the default configuration file
@@ -247,7 +251,7 @@ With `-b / --background`, the command prints the identifier of the process
 running the service, and returns:
 
 ```bash
-$ mocassino run
+mocassino run
 mocassino is running in background (PID 15875)
 ```
 
@@ -255,13 +259,13 @@ The service keeps running, detached from the terminal.
 Its log messages are sent to the system log, if available:
 
 ```bash
-$ journalctl -t mocassino
+journalctl -t mocassino
 ```
 
 To stop the service, send it the `SIGTERM` signal:
 
 ```bash
-$ kill 15875
+kill 15875
 ```
 
 With `-f / --foreground`, the service stays attached to the terminal,
@@ -306,7 +310,7 @@ for both options `--buttons-origin` and `--display-target`.
 For instance:
 
 ```bash
-$ mocassino --simulator --library-directory-path ~/music run --foreground
+mocassino --simulator --library-directory-path ~/music run --foreground
 ```
 
 will show the Tk-based simulator,
@@ -339,10 +343,10 @@ Its process is named `mocassino`, so `killall` finds it:
 
 ```bash
 # when the service runs as your user
-$ killall -USR1 mocassino
+killall -USR1 mocassino
 
 # when the service has been installed with the installer script
-$ sudo killall -u mocassino -USR1 mocassino
+sudo killall -u mocassino -USR1 mocassino
 ```
 
 The screenshot is saved within the refresh delay (`run.refresh_delay`),
@@ -364,9 +368,9 @@ send it the `SIGTTIN` signal (or the one set by `screenshot.signals.start`);
 to stop, send it the `SIGTTOU` signal (or the one set by `screenshot.signals.stop`):
 
 ```bash
-$ killall -TTIN mocassino
+killall -TTIN mocassino
 # ... use the buttons ...
-$ killall -TTOU mocassino
+killall -TTOU mocassino
 ```
 
 These screenshots are also numbered, from 1, in the order they are saved,
@@ -400,6 +404,6 @@ set `screenshot.on_signal` to `false`.
 Print the version and exit, as the `-V / --version` global option does:
 
 ```bash
-$ mocassino version
+mocassino version
 mocassino, version 1.0.0
 ```
