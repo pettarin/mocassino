@@ -8,7 +8,12 @@ All notable changes to this project will be documented in this file.
 > and this project adheres to
 > [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.2] - To be released
+## [1.0.2] - 2026-12-04
+
+### Fixed
+
+- Absolute URLs for all the pictures referenced in the main `README.md`,
+  so that they will be rendered properly by `pypi.org`
 
 
 ## [1.0.1] - 2026-12-04
@@ -35,7 +40,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Absolute URLs for the pictures referenced in the main `README.md`,
-  so that they will be rendered properly by pypi.org
+  so that they will be rendered properly by `pypi.org`
 
 
 ## [0.0.10] - 2026-11-29

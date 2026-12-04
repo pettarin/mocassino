@@ -263,20 +263,20 @@ Similarly for orientations `90` and `270`.
 The first time the service runs, immediately after its installation,
 it shows the following "Playback Screen":
 
-![Playback screen after setup](imgs/playback_screen_after_setup.png)
+![Playback screen after setup](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/playback_screen_after_setup.png)
 
 After selecting a directory or file to play
 (see Section "Library Menu" below for the details),
 the "Playback Screen" will be similar to the following:
 
-![Playback screen after open](imgs/playback_screen_after_open.png)
+![Playback screen after open](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/playback_screen_after_open.png)
 
 In the `Settings > Display > UI Elements` menu
 it is possible to select what UI elements are shown or hidden.
 For example, the side icons at the corners, the playlist progress bar
 on the left, and the volume bar on the right can be hidden:
 
-![Playback screen without side icons](imgs/playback_screen_no_side_icons.png)
+![Playback screen without side icons](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/playback_screen_no_side_icons.png)
 
 #### Buttons
 
@@ -294,7 +294,7 @@ while the "Playback Screen" is displayed are:
 
 The "Main" menu screen is as shown by the next screenshot:
 
-![Main menu](imgs/main_menu.png)
+![Main menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/main_menu.png)
 
 Pressing the Top Left button will go back to the "Playback Screen".
 In general, the Top Left button acts
@@ -324,13 +324,13 @@ the browser of the music library directory,
 showing all directories and files that are direct children
 of the it:
 
-![Library menu 1](imgs/library_menu_1.png)
+![Library menu 1](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/library_menu_1.png)
 
 A directory can be highlighted and selected to enter it:
 
-![Library menu 2](imgs/library_menu_2.png)
-![Library menu 3](imgs/library_menu_3.png)
-![Library menu 4](imgs/library_menu_4.png)
+![Library menu 2](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/library_menu_2.png)
+![Library menu 3](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/library_menu_3.png)
+![Library menu 4](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/library_menu_4.png)
 
 Selecting the "Play this folder" item
 (or a selecting a single file)
@@ -343,52 +343,52 @@ in a hierarchical tree by author (`Francesco_De_Gregori`) and album (`Titanic`).
 
 ### Settings Menu
 
-![Settings menu](imgs/settings_menu.png)
+![Settings menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/settings_menu.png)
 
 Submenus (first level only; to see a screenshot of all the submenus,
 consult the detailed
 [GUI Usage](https://github.com/pettarin/mocassino/blob/main/docs/gui/INDEX.md)
 documentation):
 
-![Settings > Display menu](imgs/display_menu.png)
-![Settings > Playback menu](imgs/playback_menu.png)
-![Settings > Run menu](imgs/run_menu.png)
-![Settings > Startup menu](imgs/startup_menu.png)
-![Settings > Reset all settings menu](imgs/reset_all_settings_menu_confirmation.png)
+![Settings > Display menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/display_menu.png)
+![Settings > Playback menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/playback_menu.png)
+![Settings > Run menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/run_menu.png)
+![Settings > Startup menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/startup_menu.png)
+![Settings > Reset all settings menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/reset_all_settings_menu_confirmation.png)
 
 Examples of different UI elements shown/hidden:
 
-![Settings > Display > UI elements menu with all elements shown](imgs/ui_elements_menu_all.png)
-![Settings > Display > UI elements menu with all elements shown, corresponding screen](imgs/ui_elements_menu_all_screen.png)
+![Settings > Display > UI elements menu with all elements shown](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_all.png)
+![Settings > Display > UI elements menu with all elements shown, corresponding screen](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_all_screen.png)
 
-![Settings > Display > UI elements menu with no side bars shown](imgs/ui_elements_menu_no_side_bars.png)
-![Settings > Display > UI elements menu with no side bars shown, corresponding screen](imgs/ui_elements_menu_no_side_bars_screen.png)
+![Settings > Display > UI elements menu with no side bars shown](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_no_side_bars.png)
+![Settings > Display > UI elements menu with no side bars shown, corresponding screen](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_no_side_bars_screen.png)
 
-![Settings > Display > UI elements menu with no side bars nor timers shown](imgs/ui_elements_menu_no_side_bars_no_timers.png)
-![Settings > Display > UI elements menu with no side bars nor timers shown, corresponding screen](imgs/ui_elements_menu_no_side_bars_no_timers_screen.png)
+![Settings > Display > UI elements menu with no side bars nor timers shown](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_no_side_bars_no_timers.png)
+![Settings > Display > UI elements menu with no side bars nor timers shown, corresponding screen](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_no_side_bars_no_timers_screen.png)
 
-![Settings > Display > UI elements menu with only timers shown](imgs/ui_elements_menu_only_timers.png)
-![Settings > Display > UI elements menu with only timers shown, corresponding screen](imgs/ui_elements_menu_only_timers_screen.png)
+![Settings > Display > UI elements menu with only timers shown](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_only_timers.png)
+![Settings > Display > UI elements menu with only timers shown, corresponding screen](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/ui_elements_menu_only_timers_screen.png)
 
 #### System Menu
 
-![System menu](imgs/system_menu.png)
+![System menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/system_menu.png)
 
 Submenus:
 
-![System > Restart service menu](imgs/restart_service_menu_confirmation.png)
-![System > Reboot menu](imgs/reboot_menu_confirmation.png)
-![System > Shutdown menu](imgs/shutdown_menu_confirmation.png)
+![System > Restart service menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/restart_service_menu_confirmation.png)
+![System > Reboot menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/reboot_menu_confirmation.png)
+![System > Shutdown menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/shutdown_menu_confirmation.png)
 
 #### About Mocassino Menu
 
-![About mocassino menu](imgs/about_mocassino_menu.png)
+![About mocassino menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/about_mocassino_menu.png)
 
 Submenus:
 
-![About mocassino > Host menu](imgs/host_menu.png)
-![About mocassino > OS menu](imgs/os_menu.png)
-![About mocassino > Python menu](imgs/python_menu.png)
+![About mocassino > Host menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/host_menu.png)
+![About mocassino > OS menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/os_menu.png)
+![About mocassino > Python menu](https://raw.githubusercontent.com/pettarin/mocassino/main/imgs/python_menu.png)
 
 #### Buttons
 
