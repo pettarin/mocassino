@@ -12,6 +12,6 @@ import logging
 # the records go nowhere, silently
 logging.getLogger("mocassino").addHandler(logging.NullHandler())
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"
 __author__ = "Alberto Pettarin"
 __email__ = "alberto@albertopettarin.it"
