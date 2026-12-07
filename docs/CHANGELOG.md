@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
 
 ## [1.0.3] - To be released
 
+### Changed
+
+- Publish both `sdist` and `wheel` to `pypi.org`
+
 
 ## [1.0.2] - 2026-12-04
 
