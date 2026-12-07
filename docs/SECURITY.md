@@ -7,8 +7,8 @@ are currently being supported with security updates.
 
 | Version   | Supported          |
 | --------- | ------------------ |
-| 1.0.3     | :white_check_mark: |
-| < 1.0.3   | :x:                |
+| 1.0.4     | :white_check_mark: |
+| < 1.0.4   | :x:                |
 
 ## Reporting a Vulnerability
 
